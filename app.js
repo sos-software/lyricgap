@@ -389,15 +389,26 @@ function renderSearchTab() {
   if (H.results === 'loading') { box.appendChild(el('div', 'empty', '<b>Buscando…</b>')); return; }
   if (H.results.error) { box.appendChild(emptyMsg('search', 'Busca indisponível', H.results.error)); return; }
   if (!H.results.length) { box.appendChild(emptyMsg('search', 'Nada encontrado', settings.musicOnly ? 'Nenhuma música com esse nome. Tente “Todos os vídeos” ou cole o link.' : 'Tente outro nome ou cole o link do vídeo.')); return; }
+  // videos with no lyrics at all are useless for the game: they are hidden as soon as the check says so
+  const shown = H.results.filter(v => lyricCheck.get(v.id) !== 'none');
+  if (!shown.length) { box.appendChild(noLyricsMsg()); return; }
   const list = el('div', 'list');
-  H.results.forEach(v => {
+  shown.forEach(v => {
     const row = videoItem(v);
+    row.dataset.vid = v.id;
     const lv = lib.videos[v.id];
     if (!(lv && lv.lrc)) { const b = el('span', 'lb'); b.dataset.id = v.id; row.querySelector('small').prepend(b); paintLyricBadge(b, lyricCheck.get(v.id)); }
     list.appendChild(row);
   });
   box.appendChild(list);
-  checkLyricsFor(H.results.slice(0, 10));
+  checkLyricsFor(H.results);
+}
+const noLyricsMsg = () => emptyMsg('search', 'Nenhum vídeo com letra', 'Os vídeos encontrados não têm letra disponível. Tente o nome da música com o artista, ou cole o link de outro vídeo.');
+function hideNoLyrics(id) {
+  const box = $('#searchList'); if (!box) return;
+  box.querySelectorAll(`[data-vid="${id}"]`).forEach(r => r.remove());
+  const list = box.querySelector('.list');
+  if (list && !list.children.length) { box.innerHTML = ''; box.appendChild(noLyricsMsg()); }
 }
 
 /* Lyrics availability for search results: ask LRCLIB once per video so the user sees which ones are playable. */
@@ -415,17 +426,20 @@ async function checkLyricsFor(items) {
   todo.forEach(v => lyricCheck.set(v.id, 'loading'));
   const worker = async () => {
     for (let v; (v = todo.shift());) {
-      if (Date.now() < lyricCheckPausedUntil || document.body.dataset.view !== 'home') { lyricCheck.delete(v.id); continue; }
+      if (document.body.dataset.view !== 'home') { lyricCheck.delete(v.id); continue; }
+      // rate-limited: wait for the pause to end instead of dropping the rest of the list
+      if (Date.now() < lyricCheckPausedUntil) await wait(lyricCheckPausedUntil - Date.now());
       let st;
       try {
         const { track, artist } = guessTrack(v.title, v.author);
         const r = await fetchT('https://lrclib.net/api/search?' + new URLSearchParams({ q: `${track} ${artist}`.trim() }), 8000);
-        if (r.status === 429) { lyricCheckPausedUntil = Date.now() + 30000; lyricCheck.delete(v.id); continue; }
+        if (r.status === 429) { lyricCheckPausedUntil = Date.now() + 10000; if ((v.lrcTries = (v.lrcTries || 0) + 1) < 4) todo.push(v); else lyricCheck.delete(v.id); continue; }
         const res = await r.json();
         st = res.some(x => x.syncedLyrics) ? 'synced' : res.some(x => x.plainLyrics) ? 'plain' : 'none';
       } catch { lyricCheck.delete(v.id); continue; }
       lyricCheck.set(v.id, st);
-      $$(`#searchList .lb[data-id="${v.id}"]`).forEach(b => paintLyricBadge(b, st));
+      if (st === 'none') hideNoLyrics(v.id);
+      else $$(`#searchList .lb[data-id="${v.id}"]`).forEach(b => paintLyricBadge(b, st));
       await wait(150);
     }
   };
@@ -2088,7 +2102,7 @@ function finish() { showResults(true); }
 /* ---------- treble clef (fills with each correct word) ---------- */
 const clefY = frac => (23 - Math.max(0, Math.min(1, frac)) * 22.5).toFixed(2);   // clef spans y 1..23 in its 24-unit box
 /* The clef is a medal that can only drop: it starts gold, turns silver at the first error and bronze at the 10th.
-   The fill is the progress: every word right (or fixed in the review round) fills a piece; a missed word leaves it empty.
+   The fill is the progress: every word right fills a piece; a missed word leaves it empty (the review round doesn't change it).
    Errors = wrong answers + missed words + hints used. */
 const BRONZE_AT = 10;
 const TIERS = { gold: 'ouro', silver: 'prata', bronze: 'bronze' }, TIER_RANK = { gold: 3, silver: 2, bronze: 1 };
@@ -2097,7 +2111,7 @@ const clefSVG = (frac, tier = 'gold', cls = '') => `<svg class="clefsvg ${cls}" 
 function clefCounts() {
   let f = 0, e = 0;
   S.lines.forEach(l => l.blanks.forEach(b => {
-    if (b.fixed || (b.solved && !b.missed)) f++;
+    if (b.solved && !b.missed) f++;
     e += (b.attempts || 0) + (b.missed && !b.attempts ? 1 : 0) + (b.hint || 0);
   }));
   return { f, e, t: S.total || 0, tier: tierOf(e) };
@@ -2150,11 +2164,11 @@ function showResults(completed) {
   // the clef: best fill per level; a full clef (every gap right, song finished) joins the collection
   // the clef: its colour is the medal (gold / silver / bronze by errors); a full clef joins the collection
   S.lastCompleted = completed;
-  const r = recordClef(completed), empties = all.filter(x => x.b.missed && !x.b.fixed);
+  const r = recordClef(completed);
   animClef(r.t ? r.f / r.t : 0);
   openSheet(`<h3>${completed ? 'Fim da música' : 'Música encerrada'}</h3>
     ${resClefHTML(r, completed)}
-    ${empties.length ? `<button class="btn primary wide revbtn" data-a="review"><span>${icon('replay')} Rodada de revisão · ${PLURAL(empties.length, 'palavra')}</span><small>Acerte as que faltaram para encher a clave</small></button>` : ''}
+    ${missed.length ? `<button class="btn primary wide revbtn" data-a="review"><span>${icon('replay')} Rodada de revisão · ${PLURAL(missed.length, 'palavra')}</span><small>Treine as que você errou · não muda a clave</small></button>` : ''}
     <div class="stats four">
       <div><b>${S.score}</b><span>pontos</span></div>
       <div><b class="okc">${S.ok}</b><span>certas</span></div>
@@ -2170,14 +2184,14 @@ function showResults(completed) {
     ${(() => { const t = todayStats(), lv = levelOf(xpOf(lib.stats)), sk = dayStreak(); return `<div class="todayline"><span>Hoje <b>${t.words}/${settings.goal}</b> palavras</span><span>🔥 <b>${sk}</b> dia${sk === 1 ? "" : "s"}</span><span>Nível <b>${lv.level}</b></span></div>`; })()}
     ${missed.length ? `<p class="muted">Palavras para revisar · toque em ${icon('bm', 'ii')} para salvar a frase</p><ul class="missed">${missed.map(x => `<li><div><b>${esc(x.b.answer)}</b> · ${esc(x.l.text)}${x.l.tr ? `<div class="tr">${esc(x.l.tr)}</div>` : ''}</div>${bmBtn(!!findPhrase(S.videoId, x.l.text), `data-a="bm" data-i="${S.lines.indexOf(x.l)}" style="position:static;transform:none"`)}</li>`).join('')}</ul>` : played.length ? '<p class="muted" style="text-align:center">Nenhum erro! 🏆</p>' : ''}
     <div class="sheetbtns" style="flex-direction:column">
-      ${hasNext ? `<button class="btn ${empties.length ? '' : 'primary'}" data-a="next">Próxima música</button>` : ''}
-      <button class="btn ${hasNext || empties.length ? '' : 'primary'}" data-a="again">Jogar de novo</button>
+      ${hasNext ? `<button class="btn ${missed.length ? '' : 'primary'}" data-a="next">Próxima música</button>` : ''}
+      <button class="btn ${hasNext || missed.length ? '' : 'primary'}" data-a="again">Jogar de novo</button>
       <button class="btn" data-a="rank">Ver ranking</button>
       <button class="btn" data-a="close">Fechar</button>
     </div>`, {
     next: () => { const q = { ...S.queue, idx: S.queue.idx + 1 }; closeSheet(); endPlay(); openSong(q.ids[q.idx], lib.videos[q.ids[q.idx]], q); },
     again: () => { closeSheet(); startGame(); },
-    review: () => reviewRound(empties, r),
+    review: () => reviewRound(missed),
     rank: () => { closeSheet(); quitGame(); sheetRanking(); },
     close: () => { closeSheet(); quitGame(); },
     bm: async (e, el) => { e.stopPropagation(); const on = await toggleSavePhrase(S.lines[+el.dataset.i]); el.classList.toggle('on', on); el.innerHTML = icon(on ? 'bm-f' : 'bm'); }
@@ -2197,12 +2211,10 @@ function animClef(f, from = 0) {
     setTimeout(() => { o.style.transform = `translateY(${clefY(f)}px)`; }, 60);
   }, 60);
 }
-/* Review round: replay each missed word with its verse; getting it right now fills that piece of the clef
-   (the colour stays: the error was already counted).
-   Points and stats stay as they were: the review only fills the clef. */
-function reviewRound(items, before) {
+/* Review round: optional practice of every word the player got wrong, each in its verse with the song clip.
+   It's practice only: the clef, medals, points and stats stay what the song earned. */
+function reviewRound(items) {
   S.phase = 'review';                      // the game loop and the pause menu leave the player alone
-  const from = before.t ? before.f / before.t : 0;
   let i = 0, fixed = 0, stopAt = 0;
   const stopClip = () => { clearTimeout(stopAt); if (playerReady) player.pauseVideo(); };
   const listen = l => {
@@ -2216,11 +2228,9 @@ function reviewRound(items, before) {
   }).join('');
   const done = () => {
     stopClip();
-    const r = recordClef(S.lastCompleted);
-    animClef(r.t ? r.f / r.t : 0, from);
     openSheet(`<h3>Revisão concluída</h3>
-      <p class="muted" style="text-align:center;margin:-6px 0 12px">${fixed} de ${PLURAL(items.length, 'palavra')} corrigida${fixed === 1 ? '' : 's'}${fixed ? ' · a clave encheu mais' : ''}</p>
-      ${resClefHTML(r, S.lastCompleted)}
+      <div class="stats"><div><b class="okc">${fixed}</b><span>certas</span></div><div><b class="badc">${items.length - fixed}</b><span>para treinar mais</span></div></div>
+      <p class="muted" style="text-align:center">${fixed === items.length ? 'Você acertou todas!' : 'Jogue de novo para tentar uma clave melhor.'} A revisão é só treino: a clave continua a da música.</p>
       <div class="sheetbtns" style="flex-direction:column">
         <button class="btn primary" data-a="again">Jogar de novo</button>
         <button class="btn" data-a="rank">Ver ranking</button>
@@ -2236,12 +2246,14 @@ function reviewRound(items, before) {
     const { b, l } = items[i], choice = settings.mode === 'choice';
     let answered = false;
     const opts = choice ? makeOptions(b, l) : [];
+    // same answer pad / type bar as the game, so the review looks like the game
+    const replay = cls => `<button type="button" class="replayBtn ${cls}" data-a="listen" aria-label="Ouvir o trecho"><svg class="ic"><use href="#i-replay"/></svg></button>`;
+    const optBtn = k => { const o = opts[k]; return o ? `<button class="opt ${DIRS[k]}${o.length > 9 ? ' long' : ''}" data-a="pick" data-w="${esc(o)}">${esc(o)}</button>` : `<button class="opt ${DIRS[k]}" disabled></button>`; };
     openSheet(`<h3>Rodada de revisão</h3>
-      <p class="muted" style="text-align:center;margin:-6px 0 10px">Palavra ${i + 1} de ${items.length} · acerte para encher a clave</p>
-      <div class="revcard"><div class="revline">${gapLine(l, b)}</div>${l.tr && settings.translate && !noTr() ? `<div class="tr">${esc(l.tr)}</div>` : ''}
-        <button class="chip revlisten" data-a="listen">${icon('play')} Ouvir o trecho</button></div>
-      ${choice ? `<div class="revopts">${opts.map(o => `<button class="btn" data-a="pick" data-w="${esc(o)}">${esc(o)}</button>`).join('')}</div>`
-        : `<form class="revform" autocomplete="off"><input id="revIn" placeholder="palavra que falta" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send"><button class="btn primary" type="submit">Responder</button></form>`}
+      <p class="muted" style="text-align:center;margin:-6px 0 10px">Palavra ${i + 1} de ${items.length} · só treino, não muda a clave</p>
+      <div class="revcard"><div class="revline">${gapLine(l, b)}</div>${l.tr && settings.translate && !noTr() ? `<div class="tr">${esc(l.tr)}</div>` : ''}</div>
+      ${choice ? `<div class="pad revpad">${optBtn(0)}${optBtn(1)}${replay('padcenter')}${optBtn(2)}${optBtn(3)}</div>`
+        : `<form class="typebar revform" autocomplete="off">${replay('mini')}<input id="revIn" placeholder="palavra que falta" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send"><button class="send" type="submit" aria-label="Enviar"><svg><use href="#i-send"/></svg></button></form>`}
       <div class="revfb" aria-live="polite"></div>
       <div class="sheetbtns"><button class="btn" data-a="skip">${i + 1 < items.length ? 'Pular' : 'Terminar'}</button></div>`, {
       listen: () => listen(l),
@@ -2256,14 +2268,17 @@ function reviewRound(items, before) {
       const v = judge(value, b.answer); if (v === 'empty') return;
       answered = true;
       const ok = v === 'exact' || v === 'close';
-      if (ok) { b.fixed = true; fixed++; }
-      $$('#sheetContent .revopts .btn').forEach(x => { x.disabled = true; if (norm(x.dataset.w) === norm(b.answer)) x.classList.add('right'); });
-      if (el && !ok) el.classList.add('wrong');
+      if (ok) fixed++;
+      $$('#sheetContent .revpad .opt').forEach(x => {   // same feedback colours as the game pad
+        if (x === el) x.classList.add(ok ? 'pick-ok' : 'pick-bad');
+        else if (x.dataset.w && norm(x.dataset.w) === norm(b.answer)) x.classList.add('pick-right');
+      });
+      beep(ok);
       const gap = $('#sheetContent .revline .gap'); if (gap) { gap.className = ok ? 'ok' : 'miss'; gap.textContent = b.answer; }
-      $('#sheetContent .revfb').innerHTML = ok ? `<b class="okc">${v === 'close' ? `Quase! Era “${esc(b.answer)}”` : 'Isso!'}</b> Mais um pedaço da clave`
+      $('#sheetContent .revfb').innerHTML = ok ? `<b class="okc">${v === 'close' ? `Quase! Era “${esc(b.answer)}”` : 'Isso!'}</b>`
         : `<b class="badc">Era “${esc(b.answer)}”</b>`;
       const old = $('#sheetContent [data-a="skip"]'), sk = old.cloneNode(false);   // drop the "skip" listener
-      sk.textContent = i + 1 < items.length ? 'Próxima' : 'Ver a clave';
+      sk.textContent = i + 1 < items.length ? 'Próxima' : 'Terminar';
       sk.classList.add('primary'); old.replaceWith(sk);
       const next = () => { if (sk.isConnected) { sk.remove(); i++; show(); } };
       sk.onclick = next;

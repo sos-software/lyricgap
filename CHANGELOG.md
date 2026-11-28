@@ -8,6 +8,12 @@ O Versa segue o [versionamento semântico](https://semver.org/lang/pt-BR/): **MA
 
 Para publicar uma versão nova, veja [Versões e atualização](README.md#versões-e-atualização) no README.
 
+## 1.3.0 · 2026-11-28
+
+- **Rodada de revisão é só treino:** não enche a clave nem dá medalha; isso é mérito do jogo. Agora ela traz todas as palavras que você errou, não só as perdidas.
+- **Revisão com os botões do jogo:** o mesmo pad de 4 cores (ou a barra de digitar) e o botão de ouvir o trecho no centro.
+- **Busca sem vídeos sem letra:** vídeos que não têm nenhuma letra somem dos resultados. Todos os resultados são verificados (antes só os 10 primeiros), e a verificação espera quando o site de letras pede pausa, em vez de parar.
+
 ## 1.2.0 · 2026-11-28
 
 - **Sincronia rápida com 4 versos:** início, um terço, dois terços e perto do fim. Mais versos marcados, mais precisa fica a letra (inclusive com pausas no meio do clipe). Só o primeiro é obrigatório.

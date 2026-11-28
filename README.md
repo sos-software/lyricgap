@@ -61,7 +61,7 @@ A **cor** da clave é como uma medalha que só pode cair:
 
 Conta como erro cada resposta errada (no modo Pausa, cada tentativa errada), cada palavra perdida e cada dica usada. Quando a cor cai, a clave balança e aparece um aviso.
 
-No fim da música, a clave aparece grande com quanto você encheu ("34 de 40"), a cor que ela terminou e quantos erros você teve. Se faltaram palavras, a **Rodada de revisão** mostra cada uma no seu verso, com a tradução e o botão *Ouvir o trecho*: acertando agora, o pedaço enche (a cor não volta, o erro já contou). A revisão só enche a clave; pontos e progresso continuam os da música.
+No fim da música, a clave aparece grande com quanto você encheu ("34 de 40"), a cor que ela terminou e quantos erros você teve. Se você errou alguma palavra, a **Rodada de revisão** (opcional) mostra cada uma no seu verso, com a tradução e o trecho da música, usando os mesmos botões do jogo. É só treino: a clave, as medalhas, os pontos e o progresso continuam os da música. Para uma clave melhor, jogue de novo.
 
 Música até o fim com a clave cheia vale a **clave de ouro, prata ou bronze**, que entra na sua **coleção**, separada por nível (a mesma música no Fácil e no Difícil vale duas claves). Uma cor melhor substitui a anterior quando você consegue.
 
@@ -248,7 +248,7 @@ Opcional, com a **sua própria chave da API da Claude** (Anthropic). Coloque a c
 
 ### Busca de vídeos
 
-- **Filtro Músicas / Todos os vídeos:** por padrão a busca traz só **músicas** (YouTube Music: áudios do álbum e clipes oficiais). Os resultados são **ordenados pelo que você digitou**: título e artista que batem com as suas palavras vêm primeiro, versões *slowed / 8D / remix / cover / tutorial* descem (a menos que você peça por elas) e o número de visualizações desempata, para a versão famosa aparecer antes. Cada resultado ganha um selo do LRCLIB: **LETRA ✓** (sincronizada), **SÓ TEXTO** (você sincroniza) ou **SEM LETRA**. Para palestras e outros vídeos, escolha **Todos os vídeos**.
+- **Filtro Músicas / Todos os vídeos:** por padrão a busca traz só **músicas** (YouTube Music: áudios do álbum e clipes oficiais). Os resultados são **ordenados pelo que você digitou**: título e artista que batem com as suas palavras vêm primeiro, versões *slowed / 8D / remix / cover / tutorial* descem (a menos que você peça por elas) e o número de visualizações desempata, para a versão famosa aparecer antes. Cada resultado ganha um selo do LRCLIB: **COM LETRA** (sincronizada) ou **LETRA SIMPLES** (você sincroniza). Vídeos **sem nenhuma letra** somem da lista assim que a verificação termina, já que não servem para o jogo (link colado na busca abre direto, sem esse filtro). Para palestras e outros vídeos, escolha **Todos os vídeos**.
 - **Sem configurar nada:** a busca usa servidores públicos do [Piped](https://github.com/TeamPiped/Piped), um front-end alternativo e aberto do YouTube. Eles são gratuitos, mas **às vezes ficam fora do ar**. O app tenta vários e lembra qual funcionou.
 - **Com uma chave da API do YouTube** (⚙ → *Busca de vídeos*): a busca usa a API oficial e fica estável. A chave é grátis no Google Cloud (YouTube Data API v3), com cerca de 100 buscas por dia, e fica salva só no seu aparelho.
 - **Sempre funciona:** colar o link do vídeo na caixa de busca.

@@ -625,11 +625,6 @@ body.playing .updatebar,body[data-view=song] .updatebar{display:none}
 .revline{font:700 19px/1.45 var(--font-display)}
 .revline .gap{color:var(--acc)} .revline .ok{color:var(--text)} .revline .miss{color:#ff8a8a}
 .revcard .tr{margin-top:6px;color:var(--a2);font-size:14px}
-.revlisten{margin-top:12px;display:inline-flex;align-items:center;gap:6px}
-.revlisten svg{width:14px;height:14px;flex:none}
-.revopts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.revopts .btn.right{background:var(--acc);color:var(--acc-ink);opacity:1}
-.revopts .btn.wrong{background:rgba(255,107,107,.18);color:#ff8a8a;opacity:1}
 .revform{display:flex;gap:8px}
 .revform input{flex:1;min-width:0}
 .revfb{min-height:22px;text-align:center;margin:10px 0 2px;font-size:14px;color:var(--text2)}
