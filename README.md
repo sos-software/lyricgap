@@ -49,9 +49,31 @@ Contadores simples, sem números inflados:
 
 Na tela de jogo ficam três contadores: **✓ certas**, **✗ erros** e **🔥 acertos seguidos**. O recorde de cada música é o maior total de pontos. Dica, velocidade e tempo de resposta não mudam os pontos. O XP do nível usa a mesma regra.
 
-### Encerrar
+### A clave que enche
 
-O botão **✕ Encerrar** (no topo, durante o jogo ou o karaokê) pausa a música e pergunta se você quer sair. Encerrando, aparece o resultado parcial: as palavras certas já contam no progresso, mas o bônus de +10 fica só para quem termina a música.
+No topo do jogo, uma **clave de sol** enche a cada palavra certa. O total de lacunas depende do nível (Fácil tem menos, Difícil tem mais). Palavra perdida (errou na escolha do Fluxo, pulou, ou errou 3 vezes no Pausa) deixa aquele pedaço vazio.
+
+A **cor** da clave é como uma medalha que só pode cair:
+
+- **Ouro:** nenhum erro.
+- **Prata:** a partir do 1º erro.
+- **Bronze:** a partir do 10º erro.
+
+Conta como erro cada resposta errada (no modo Pausa, cada tentativa errada), cada palavra perdida e cada dica usada. Quando a cor cai, a clave balança e aparece um aviso.
+
+No fim da música, a clave aparece grande com quanto você encheu ("34 de 40"), a cor que ela terminou e quantos erros você teve. Se faltaram palavras, a **Rodada de revisão** mostra cada uma no seu verso, com a tradução e o botão *Ouvir o trecho*: acertando agora, o pedaço enche (a cor não volta, o erro já contou). A revisão só enche a clave; pontos e progresso continuam os da música.
+
+Música até o fim com a clave cheia vale a **clave de ouro, prata ou bronze**, que entra na sua **coleção**, separada por nível (a mesma música no Fácil e no Difícil vale duas claves). Uma cor melhor substitui a anterior quando você consegue.
+
+**Ranking:** em ⚙ Progresso → *Ranking*, ou em *Ver ranking* no fim da música. Mostra suas músicas pela melhor pontuação (ou pelas claves, com as de ouro primeiro, depois prata e bronze), com a clave de cada uma e o total de claves coletadas. É pessoal, fica no aparelho.
+
+### Pausa e encerrar
+
+O botão **Sair** (✕), na barra de baixo junto de Pausa e Pular (no jogo e no karaokê), abre o menu **Pausado**: *Continuar*, *Recomeçar a música*, *Configurações* e *Encerrar e ver resultado*. O menu também abre sozinho se você sai do app no meio da música. Encerrando, aparece o resultado parcial: as palavras certas já contam no progresso, mas o bônus de +10 fica só para quem termina a música.
+
+### Traduzir para…
+
+Na tela de jogar de cada música, **Traduzir para** escolhe o idioma da tradução: português (padrão), inglês, espanhol, francês, italiano, alemão, japonês ou coreano. A escolha fica salva na música. A tradução automática e a inteligente (IA) usam esse idioma; as explicações *Entenda* continuam em português. As traduções ficam guardadas por par de idiomas, e as que já existiam (para português) continuam valendo.
 
 ### Modo karaokê
 
@@ -99,7 +121,8 @@ As palavras escolhidas evitam artigos e palavras muito curtas. As opções errad
 | ⏭ **Pular** | Pula a lacuna (só no modo Pausa). |
 | **Velocidade** | Alterna entre 1x, 0.75x e 0.5x. |
 | 🔖 | Salva a frase (fica no cartão da frase anterior, nos versos revisitados e na lista do fim da música). |
-| ✕ **Encerrar** / ⚙ | Encerrar a música (com confirmação e resultado parcial) / configurações. |
+| ✕ **Sair** | Primeiro botão da barra de baixo. Abre o menu *Pausado*: continuar, recomeçar, configurações ou encerrar e ver o resultado parcial. |
+| ⚙ | Configurações (no topo, ao lado da clave). |
 | ⏱ **Verso cortado? Ajustar tempo** | Fica embaixo do verso (e acende quando o jogo pausa para responder). Abre o ajuste do tempo **só daquele verso**: *Ouvir o verso* toca exatamente o trecho; − / + movem o início ou o fim em 0,25s; *Marcar início* / *Marcar fim* tocam o trecho e você toca de novo no instante em que a voz começa ou termina. *Salvar este verso* grava na letra da música (LRC) e o verso toca de novo já com o tempo certo. Se o fim passar do começo do próximo verso, o próximo começa mais tarde; se ficar antes, o app grava uma marca de fim. No karaokê, o mesmo ajuste fica no ícone ⏱ de cada verso. Se **a música toda** estiver adiantada ou atrasada, use a *Sincronia geral* no mesmo painel. |
 | ⏭ **Pular para a letra** | Aparece sobre o vídeo quando falta mais de 5 s para o próximo verso (introdução do clipe ou solo). Pula para logo antes dele. |
 
@@ -112,7 +135,10 @@ As palavras escolhidas evitam artigos e palavras muito curtas. As opções errad
 - **Recentes:** últimas 50 músicas abertas.
 - **Músicas de exemplo:** 16 músicas para começar sem buscar: The Killers (*All These Things That I've Done*, *Read My Mind*), The Cranberries, Coldplay, The Strokes, Queen, Sia, Maroon 5, Aya Nakamura, Billie Eilish, Maná, Angels & Airwaves, Adele, Ashe, Ben E. King e Phoebe Bridgers.
   - Na primeira abertura do app, elas aparecem em *Recentes*. Depois, ficam sempre na seção **Para começar** da tela inicial.
-  - Sempre que possível são o áudio oficial do álbum, que bate com o tempo das letras. Todas podem tocar dentro do app e têm letra sincronizada com a mesma duração (conferido em 26/11/2026).
+  - Cada uma foi **tocada no player do app** (sem erro) e tem letra sincronizada com a mesma duração (conferido em 28/11/2026). São clipes oficiais ou outros envios que permitem tocar fora do YouTube.
+  - **Atenção:** os "áudios oficiais do álbum" do YouTube Music quase sempre são bloqueados fora do YouTube (erro 150), mesmo quando a consulta de incorporação do YouTube diz que pode. Para conferir um vídeo, teste tocando no app, não só a consulta.
+
+**Vídeo que não toca:** quando o YouTube recusa tocar um vídeo no app (removido, privado ou bloqueado pelo dono), aparece o aviso *Este vídeo não pode tocar no app* com outras versões da mesma música. Escolhendo uma, a letra vai junto e o app sugere a *Sincronia rápida*, caso a nova versão tenha introdução diferente. A busca também deixou de preferir os áudios de álbum.
   - Exemplos antigos que o usuário nunca abriu saem de *Recentes* quando a lista muda. A lista fica em `SAMPLES`, no `app.js`.
 - **🔖 Frases:** cada frase salva guarda:
   - o texto completo e a tradução;
@@ -313,7 +339,7 @@ node server.js
 | `index.html` | Estrutura das telas (início, música, jogo), ícones SVG e o painel inferior. |
 | `style.css` | Visual (tema escuro, controle em cruz, botões redondos, painéis). |
 | `app.js` | Toda a lógica: biblioteca, busca, player, letras, sincronização, jogo, frases, configurações. |
-| `manifest.json`, `icons/` | Instalação como app (PWA) na Tela de Início. Ícone: uma colcheia em que a cabeça é um “o” e a bandeirinha um “s” (`icons/icon.svg`). |
+| `manifest.json`, `icons/` | Instalação como app (PWA) na Tela de Início. Ícone: clave de sol escura sobre o amarelo da marca (`icons/icon.svg`). O desenho da clave é o ícone *music-clef-treble* do [Material Design Icons](https://pictogrammers.com/library/mdi/) (licença Apache 2.0), usado também na clave que enche durante o jogo. |
 | `branding/` | As 4 propostas de logo (a escolhida foi a opção C). |
 | `server.js` | Servidor local simples para testes. |
 

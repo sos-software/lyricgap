@@ -8,6 +8,19 @@ O Versa segue o [versionamento semântico](https://semver.org/lang/pt-BR/): **MA
 
 Para publicar uma versão nova, veja [Versões e atualização](README.md#versões-e-atualização) no README.
 
+## 1.1.0 · 2026-11-28
+
+- **Clave de sol que enche:** cada palavra certa enche um pouco a clave no topo do jogo; palavra perdida deixa o pedaço vazio. O total de lacunas depende do nível.
+- **Cor da clave como medalha:** começa em **ouro**, vira **prata** no 1º erro e **bronze** a partir do 10º. Erro = resposta errada, palavra perdida ou dica.
+- **Fim da música com a clave:** mostra quanto você encheu, a cor e os erros. Clave cheia no fim da música entra na sua coleção como ouro, prata ou bronze, separada por nível.
+- **Rodada de revisão:** no fim, as palavras que faltaram voltam uma a uma, com o verso, a tradução e o trecho da música. Acertando, o pedaço enche.
+- **Ranking pessoal:** suas músicas pela melhor pontuação ou por claves coletadas, ouro primeiro (no fim da música e em Progresso).
+- **Menu de pausa** no lugar do botão Encerrar: o botão **Sair** fica na barra de baixo, junto de Pausa e Pular, e abre Continuar, Recomeçar, Configurações ou Encerrar e ver resultado. Abre sozinho se você sai do app no meio da música.
+- **Traduzir para…** em cada música: escolha o idioma da tradução (português, inglês, espanhol, francês, italiano, alemão, japonês ou coreano). O padrão continua português.
+- **Novo logo:** clave de sol no amarelo e "Versa" com o V maiúsculo em amarelo.
+- **Correção: vídeos indisponíveis.** Os áudios de álbum do YouTube Music não tocam fora do YouTube (erro 150), e 14 das 16 músicas de exemplo eram desse tipo. Os exemplos foram trocados por versões testadas tocando no player, a busca deixou de preferir esses áudios e, quando um vídeo não pode tocar, o app mostra outras versões da mesma música (a letra vai junto).
+- **Correção: primeiro verso já preenchido.** Ao tocar em Jogar com o vídeo já tocando mais à frente (ou ao recomeçar), o jogo às vezes lia a posição antiga e dava o primeiro verso como perdido, sem mostrar as opções. Agora ele espera o vídeo voltar ao início.
+
 ## 1.0.0 · 2026-11-26
 
 Primeira versão numerada. Reúne tudo o que o app já tinha até aqui:

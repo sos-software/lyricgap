@@ -2,6 +2,7 @@
 :root{
   --bg:#121015; --s1:#1c1920; --s2:#27232c; --s3:#332e39; --line:rgba(255,255,255,.06);
   --text:#f6f1e9; --text2:#cbc4d3; --muted:#9a93a3;
+  --silver:#c4ccd8; --bronze:#d9935a;            /* clef medals below gold */
   --acc:#ffd84d; --acc-ink:#1a1500;              /* the one brand colour: highlighter yellow */
   --a1:var(--acc); --a2:#8fe3cf;                 /* a2 = translations / info (mint) */
   --grad:var(--acc);
@@ -241,7 +242,7 @@ body[data-view=song] .tabbar{display:none}
 
 /* round controls */
 .actions{display:flex;justify-content:space-around;margin-top:14px}
-.ctrl{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:11px;font-weight:550;color:var(--muted);min-width:58px}
+.ctrl{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:11px;font-weight:550;color:var(--muted);min-width:52px}
 .ctrl svg,.ctrl b{width:48px;height:48px;padding:13px;border-radius:50%;background:var(--s2);color:var(--text);box-sizing:border-box}
 .ctrl b{display:grid;place-items:center;padding:0;font-size:14px}
 
@@ -588,3 +589,90 @@ body.playing #song{padding-top:var(--st)}
 .updatebar button{background:var(--bg);color:var(--text);border-radius:999px;padding:8px 14px;font-weight:700;font-size:13.5px}
 .updatebar span{overflow:hidden;text-overflow:ellipsis}
 body.playing .updatebar,body[data-view=song] .updatebar{display:none}
+
+/* ================= clef that fills ================= */
+.clefsvg{display:block;overflow:visible}
+.clefsvg .ce{fill:var(--s3)}
+
+.clefsvg .cf{transition:transform .7s cubic-bezier(.3,1.4,.5,1),fill .5s}
+.clefsvg .cf.t-gold,i.t-gold{fill:var(--acc);background:var(--acc)} .clefsvg .cf.t-silver,i.t-silver{fill:var(--silver);background:var(--silver)} .clefsvg .cf.t-bronze,i.t-bronze{fill:var(--bronze);background:var(--bronze)}
+.hudclef.drop .clefsvg{animation:clefdrop .6s}
+@keyframes clefdrop{0%,100%{transform:none}20%{transform:translateX(-3px) rotate(-8deg)}40%{transform:translateX(3px) rotate(6deg)}60%{transform:translateX(-2px) rotate(-4deg)}80%{transform:translateX(1px)}}
+.resclef.silver.won{background:radial-gradient(120% 120% at 0% 50%,rgba(196,204,216,.2),transparent 70%),var(--s2)}
+.resclef.silver.won .clefsvg.big{filter:drop-shadow(0 0 10px rgba(196,204,216,.45))}
+.resclef.won.silver span{color:var(--silver)}
+.resclef.bronze.won{background:radial-gradient(120% 120% at 0% 50%,rgba(217,147,90,.2),transparent 70%),var(--s2)}
+.resclef.bronze.won .clefsvg.big{filter:drop-shadow(0 0 10px rgba(217,147,90,.45))}
+.resclef.won.bronze span{color:var(--bronze)}
+.resclef span em{display:block;font-style:normal;font-weight:500;color:var(--muted);font-size:12.5px}
+.tiermeter{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:-4px 0 4px}
+.tiermeter span{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted);padding:5px 10px;border-radius:999px;background:var(--s2);opacity:.6}
+.tiermeter span.on{opacity:1;color:var(--text);box-shadow:inset 0 0 0 1.5px var(--s3)}
+.tiermeter i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.tiernote{text-align:center;font-size:12.5px;margin:4px 0 12px}
+.revbtn{display:flex;flex-direction:column;align-items:center;gap:2px;margin:0 0 12px}
+.revbtn small{font-weight:500;font-size:12px;opacity:.75}
+.revbtn>span{display:inline-flex;align-items:center;gap:6px}
+.revbtn svg{width:18px;height:18px;flex:none}
+.revcard{background:var(--s2);border-radius:18px;padding:16px;text-align:center;margin-bottom:12px}
+.revline{font:700 19px/1.45 var(--font-display)}
+.revline .gap{color:var(--acc)} .revline .ok{color:var(--text)} .revline .miss{color:#ff8a8a}
+.revcard .tr{margin-top:6px;color:var(--a2);font-size:14px}
+.revlisten{margin-top:12px;display:inline-flex;align-items:center;gap:6px}
+.revlisten svg{width:14px;height:14px;flex:none}
+.revopts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.revopts .btn.right{background:var(--acc);color:var(--acc-ink);opacity:1}
+.revopts .btn.wrong{background:rgba(255,107,107,.18);color:#ff8a8a;opacity:1}
+.revform{display:flex;gap:8px}
+.revform input{flex:1;min-width:0}
+.revfb{min-height:22px;text-align:center;margin:10px 0 2px;font-size:14px;color:var(--text2)}
+.hudclef{display:flex;align-items:center;gap:4px;background:var(--s2);border-radius:999px;padding:3px 10px 3px 5px;font-variant-numeric:tabular-nums}
+.hudclef .clefsvg{width:24px;height:24px}
+.cleftag{font-size:12px;font-weight:650;margin-right:6px;opacity:0;transform:translateX(6px);transition:opacity .35s,transform .35s;pointer-events:none;white-space:nowrap}
+.cleftag.show{opacity:1;transform:none}
+.cleftag.t-silver{color:var(--silver);background:none} .cleftag.t-bronze{color:var(--bronze);background:none}
+.hudclef b{font:800 14px var(--font-display)}
+.hudclef small{font-size:11px;color:var(--muted)}
+.hudclef.pop .clefsvg{animation:clefpop .5s}
+@keyframes clefpop{30%{transform:scale(1.35) rotate(-8deg);filter:drop-shadow(0 0 6px rgba(255,216,77,.8))}}
+.resclef{display:flex;align-items:center;gap:16px;background:var(--s2);border-radius:18px;padding:12px 16px;margin:4px 0 12px}
+.resclef .clefsvg.big{width:84px;height:84px;flex:none}
+.resclef .clefsvg.big .cf{transition-duration:1.4s}
+.resclef b{display:block;font:800 26px var(--font-display)}
+.resclef span{display:block;font-size:13.5px;color:var(--text2);line-height:1.4}
+.resclef small{display:block;font-size:12px;color:var(--muted);margin-top:4px}
+.resclef small .ii{color:var(--acc)}
+.resclef.won{background:radial-gradient(120% 120% at 0% 50%,rgba(255,216,77,.22),transparent 70%),var(--s2)}
+.resclef.won .clefsvg.big{filter:drop-shadow(0 0 10px rgba(255,216,77,.55))}
+.resclef.won span{color:var(--acc);font-weight:700}
+
+/* ================= ranking ================= */
+.rankbtn{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--s2);border-radius:16px;padding:12px 14px;margin-bottom:6px}
+.rankbtn > span{flex:1}
+.rankbtn b{display:block;font-size:15px}
+.rankbtn small{display:block;font-size:12px;color:var(--muted)}
+.rankbtn > svg:last-child{color:var(--muted)}
+.rk{width:30px;height:30px;color:var(--acc)}
+.rankhead{display:flex;align-items:center;gap:12px;background:var(--s2);border-radius:16px;padding:12px 14px}
+.rankhead > div{flex:1}
+.rankhead b{display:block;font:800 19px var(--font-display)}
+.rankhead small{display:block;font-size:11.5px;color:var(--muted)}
+.rankhead .rp{flex:none;text-align:right}
+.rankrow .pos{width:22px;text-align:center;font:800 15px var(--font-display);color:var(--muted);flex:none}
+.rankrow .pos.top{color:var(--acc)}
+.rankrow .thumb{width:64px}
+.rankrow .clefsvg.row{width:24px;height:24px;flex:none}
+.rankrow .rs{font:800 16px var(--font-display);min-width:28px;text-align:right}
+
+/* ================= pause menu ================= */
+.grow.pcont{color:var(--acc);font-weight:650}
+.grow.pcont > svg{color:var(--acc)}
+
+/* ================= translate to ================= */
+.optrow.col{flex-direction:column;align-items:stretch;gap:8px}
+.chiprow{display:flex;gap:6px;flex-wrap:wrap}
+.chiprow .chip{padding:7px 10px;font-size:12.5px}
+#altBox{padding:12px 16px 0}
+.altcard{background:rgba(255,181,71,.08);border:1px solid rgba(255,181,71,.25);border-radius:16px;padding:14px}
+.altcard > b{display:block;font-size:15px;margin-bottom:4px}
+.altcard > span{display:block;font-size:13.5px;line-height:1.5;color:var(--text2);margin-bottom:6px}

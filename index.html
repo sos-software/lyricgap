@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <!-- VERSION: change ?v= on both lines below to publish a new version (MAJOR.MINOR.PATCH, see CHANGELOG.md) -->
-<link rel="stylesheet" href="style.css?v=1.0.0">
+<link rel="stylesheet" href="style.css?v=1.1.0">
 </head>
 <body data-view="home">
 
@@ -51,6 +51,10 @@
     <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></symbol>
     <symbol id="i-text" viewBox="0 0 24 24"><path d="M5 6h14M5 11h14M5 16h9" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
     <symbol id="i-note" viewBox="0 0 24 24"><path d="M9 18V6l10-2v12" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><circle cx="6.5" cy="18" r="2.5" fill="currentColor"/><circle cx="16.5" cy="16" r="2.5" fill="currentColor"/></symbol>
+    <!-- treble clef: Material Design Icons "music-clef-treble" (Apache 2.0) -->
+    <path id="clefPath" d="M13 11V7.5l2.2-2.21c.8-.79.95-2.05.39-3.03A2.47 2.47 0 0 0 13.45 1c-.21 0-.45.03-.64.09C11.73 1.38 11 2.38 11 3.5v3.24L7.86 9.91a5.95 5.95 0 0 0-1.25 6.43c.77 1.9 2.45 3.21 4.39 3.55v.61c0 .26-.23.5-.5.5H9v2h1.5c1.35 0 2.5-1.11 2.5-2.5V20c2.03 0 4.16-1.92 4.16-4.75c0-2.3-1.92-4.25-4.16-4.25m0-7.5c0-.23.11-.41.32-.47c.22-.06.45.03.56.23a.5.5 0 0 1-.08.61l-.8.86zm-2 8c-.97.64-1.7 1.74-1.96 2.76l1.96.52v3.05a3.86 3.86 0 0 1-2.57-2.26c-.59-1.46-.27-3.12.83-4.24L11 9.5zm2 6.5v-5.06c1.17 0 2.18 1.1 2.18 2.31C15.18 17 13.91 18 13 18"/>
+    <clipPath id="clefClip"><use href="#clefPath"/></clipPath>
+    <symbol id="i-clef" viewBox="0 0 24 24"><use href="#clefPath" fill="currentColor"/></symbol>
     <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2.4 1.3-3.9 2.5-5 .2 1.6 1 2.6 2 3 0-3 .2-5.3.5-8z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></symbol>
     <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM18.5 15l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z" fill="currentColor"/></symbol>
     <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
@@ -63,7 +67,7 @@
 <!-- ================= HOME (tabs) ================= -->
 <section id="home" class="view">
   <header class="apphead">
-    <div class="logo" id="homeLogo"><img class="mark" src="icons/icon.svg" alt=""><span class="lname">versa</span></div>
+    <div class="logo" id="homeLogo"><img class="mark" src="icons/icon.svg" alt=""><span class="lname"><span class="grad">V</span>ersa</span></div>
     <h1 id="headTitle" class="hidden"></h1>
     <button class="iconbtn" id="btnSettings" aria-label="Configurações"><svg><use href="#i-gear"/></svg></button>
   </header>
@@ -111,6 +115,7 @@
   <div id="videoWrap"><div id="player"></div>
     <button id="skipIntro" class="skipintro hidden"></button>
   </div>
+  <div id="altBox" class="hidden"></div>
 
   <!-- lyrics source -->
   <div id="pLyrics" class="pane">
@@ -165,6 +170,7 @@
       <div class="optrow"><span>Ritmo</span><div class="seg small" id="rdPace"><button data-v="flow">Fluxo</button><button data-v="pause">Pausa</button></div></div>
       <div class="optrow"><span>Responder</span><div class="seg small" id="rdMode"><button data-v="choice">Escolha</button><button data-v="type">Digitando</button></div></div>
       <div class="optrow"><span>Nível</span><div class="seg small" id="rdDiff"><button data-v="facil">Fácil</button><button data-v="medio">Médio</button><button data-v="dificil">Difícil</button></div></div>
+      <div class="optrow col" id="rdTrToRow"><span>Traduzir para</span><div class="chiprow" id="rdTrTo"></div></div>
       <p class="caption" id="readyInfo"></p>
     </div>
     <div class="ctarow">
@@ -181,7 +187,6 @@
   <!-- karaoke -->
   <div id="pKaraoke" class="pane">
     <div class="hud">
-      <button class="endbtn" id="kQuit"><svg><use href="#i-close"/></svg>Encerrar</button>
       <span class="grow1"></span>
       <button class="chip" id="kTr">Tradução ao lado</button>
       <button class="iconbtn sm kai" id="kAiSong" aria-label="Tradução inteligente da música" title="Tradução inteligente da música"><svg><use href="#i-spark"/></svg></button>
@@ -190,6 +195,7 @@
     <div class="bar thin"><div id="kProgress"></div></div>
     <div id="kList" class="klist"></div>
     <div class="actions">
+      <button class="ctrl" id="kQuit" aria-label="Sair"><svg><use href="#i-close"/></svg><span>Sair</span></button>
       <button class="ctrl" id="kBack"><svg><use href="#i-prev"/></svg><span>Voltar</span></button>
       <button class="ctrl" id="kPause"><svg><use href="#i-pause"/></svg><span>Pausa</span></button>
       <button class="ctrl" id="kNext"><svg><use href="#i-skip"/></svg><span>Avançar</span></button>
@@ -200,10 +206,12 @@
   <!-- game -->
   <div id="pGame" class="pane">
     <div class="hud">
-      <button class="endbtn" id="gQuit"><svg><use href="#i-close"/></svg>Encerrar</button>
       <span class="grow1"></span>
-      <div class="pill okp" title="Palavras certas">✓<b id="hudOk">0</b></div>
-      <div class="pill badp" title="Erros">✗<b id="hudMiss">0</b></div>
+      <span class="cleftag" id="clefTag" aria-live="polite"></span>
+      <div class="hudclef" id="hudClef" title="A clave enche a cada acerto. Cor: ouro sem erros, prata a partir do 1º erro, bronze a partir do 10º">
+        <svg class="clefsvg" viewBox="0 0 24 24"><use href="#clefPath" class="ce"/><g clip-path="url(#clefClip)"><rect class="cf t-gold" id="clefFill" x="0" y="0" width="24" height="24" style="transform:translateY(23px)"/></g></svg>
+        <b id="hudOk">0</b><small>/<span id="hudTotal">0</span></small>
+      </div>
       <div class="pill" title="Acertos seguidos"><svg class="pi"><use href="#i-flame"/></svg><b id="hudStreak">0</b></div>
       <button class="iconbtn sm" id="gSet" aria-label="Configurações"><svg><use href="#i-gear"/></svg></button>
     </div>
@@ -236,6 +244,7 @@
     </form>
 
     <div class="actions">
+      <button class="ctrl" id="gQuit" aria-label="Sair"><svg><use href="#i-close"/></svg><span>Sair</span></button>
       <button class="ctrl" id="gBack"><svg><use href="#i-prev"/></svg><span>Voltar</span></button>
       <button class="ctrl" id="gHint"><svg><use href="#i-bulb"/></svg><span>Dica</span></button>
       <button class="ctrl" id="gPause"><svg><use href="#i-pause"/></svg><span>Pausa</span></button>
@@ -252,6 +261,6 @@
 <div id="toast" class="toast"></div>
 <div id="updateBar" class="updatebar hidden" role="status"><span id="updateTxt"></span><button id="updateBtn" type="button">Atualizar</button></div>
 
-<script src="app.js?v=1.0.0"></script>
+<script src="app.js?v=1.1.0"></script>
 </body>
 </html>

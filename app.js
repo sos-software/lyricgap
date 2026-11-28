@@ -69,31 +69,34 @@ lib.phrases = lib.phrases || [];
 lib.stats = Object.assign({ songs: 0, lines: 0, words: 0, misses: 0, ms: 0, days: {}, uniq: [] }, lib.stats || {});
 // scoring v2: 1 point per correct word, +10 for a completed song. Old records (100s of points) no longer compare.
 // example songs, so the app opens with something to play. Added once to "Recentes" (after the user's own songs).
-const SAMPLES = [   // official album audio (same timing as the lyrics); all embeddable, all with synced lyrics
-  ['AUAxlOfw2O0', "The Killers - All These Things That I've Done", 'The Killers'],
-  ['NMZ74lDDn2A', 'The Cranberries - Ode To My Family', 'The Cranberries'],
-  ['Mc_6rKOwhxg', 'The Killers - Read My Mind', 'The Killers'],
-  ['Qjo_x_8vrVY', 'Coldplay - Ink', 'Coldplay'],
-  ['2u4ZlLpY7_Y', 'The Strokes - Someday', 'The Strokes'],
-  ['1UjLFMg18cY', "Queen - Don't Stop Me Now", 'Queen'],
-  ['WtJ5GY2A8eo', 'Sia - House On Fire', 'Sia'],
-  ['D2mlCmROm2M', 'Maroon 5 - Girls Like You', 'Maroon 5'],
+// Each one was played in the embedded player (no error 101/150) and has synced lyrics with the same duration.
+// YouTube Music "album audio" uploads are usually blocked outside YouTube, so these are official videos or
+// other uploads that allow embedding (checked 28/11/2026).
+const SAMPLES = [
+  ['GcUHA_JR-5w', "The Killers - All These Things That I've Done", 'The Killers'],
+  ['Zz-DJr1Qs54', 'The Cranberries - Ode To My Family', 'The Cranberries'],
+  ['vA71aGnWjKM', 'The Killers - Read My Mind', 'The Killers'],
+  ['gKM15TaKLUI', 'Coldplay - Ink', 'Coldplay'],
+  ['knU9gRUWCno', 'The Strokes - Someday', 'The Strokes'],
+  ['HgzGwKwLmgM', "Queen - Don't Stop Me Now", 'Queen'],
+  ['tMVgLulcGQA', 'Sia - House On Fire', 'Sia'],
+  ['aJOTlE1K90k', 'Maroon 5 - Girls Like You', 'Maroon 5'],
   ['EkGiGf8utCM', 'Aya Nakamura - Copines', 'Aya Nakamura'],
-  ['WKZO-CWeOVA', 'Billie Eilish - Birds of a Feather', 'Billie Eilish'],
-  ['mHzBysO5HF0', 'Maná - Ojalá Pudiera Borrarte', 'Maná'],
-  ['bmBf_YedOQc', 'Angels & Airwaves - Epic Holiday', 'Angels & Airwaves'],
-  ['X3Sdg1_-M0c', 'Adele - Send My Love (To Your New Lover)', 'Adele'],
-  ['BVR3k32x9h0', 'Ashe - Stop The Wedding!', 'Ashe'],
-  ['b-D5yAAXYng', 'Ben E. King - Stand By Me', 'Ben E. King'],
+  ['1IUCyniCWzg', 'Billie Eilish - Birds of a Feather', 'Billie Eilish'],
+  ['3pkWeWDn25I', 'Maná - Ojalá Pudiera Borrarte', 'Maná'],
+  ['mX56vATNgu0', 'Angels & Airwaves - Epic Holiday', 'Angels & Airwaves'],
+  ['fk4BbF7B29w', 'Adele - Send My Love (To Your New Lover)', 'Adele'],
+  ['DLV8FpyxZPQ', 'Ashe - Stop The Wedding!', 'Ashe'],
+  ['dDmi94Gbs3o', 'Ben E. King - Stand By Me', 'Ben E. King'],
   ['W-Khe7DInxo', 'Phoebe Bridgers - Scott Street', 'Phoebe Bridgers']
 ];
-if ((lib.samplesV || 0) < 2) {
+if ((lib.samplesV || 0) < 3) {
   // drop old example songs the user never opened (still flagged "sample"), then add the current set
   const keep = new Set(SAMPLES.map(x => x[0]));
   Object.values(lib.videos).forEach(v => { if (v.sample && !keep.has(v.id)) { delete lib.videos[v.id]; lib.recent = lib.recent.filter(id => id !== v.id); } });
   SAMPLES.forEach(([id, title, author]) => { if (!lib.videos[id]) lib.videos[id] = { id, title, author, lrc: null, offset: 0, best: 0, fav: false, updated: 0, sample: true }; });
   if (!lib.samplesV) lib.recent = [...lib.recent, ...SAMPLES.map(x => x[0]).filter(id => !lib.recent.includes(id))].slice(0, 50);   // first run only
-  lib.samplesV = 2; store.set('lg:lib', lib);
+  lib.samplesV = 3; store.set('lg:lib', lib);
 }
 if (lib.scoreV !== 2) { Object.values(lib.videos).forEach(v => { v.best = 0; }); lib.scoreV = 2; store.set('lg:lib', lib); }
 
@@ -144,7 +147,12 @@ function vid(id, meta) {
 }
 const trCache = store.get('lg:tr', {});          // automatic translations (MyMemory), per device
 lib.trOverride = lib.trOverride || {};            // translations the user picked or wrote; part of the library/backup
-const trKey = (text, lang = settings.lang) => lang + '|' + text;
+/* translation target: per song (S.v.trTo), Portuguese by default. Keys for Portuguese keep the original format. */
+const TR_TO = [['pt', '🇧🇷', 'Português', 'pt-BR'], ['en', '🇺🇸', 'Inglês', 'en'], ['es', '🇪🇸', 'Espanhol', 'es'], ['fr', '🇫🇷', 'Francês', 'fr'],
+  ['it', '🇮🇹', 'Italiano', 'it'], ['de', '🇩🇪', 'Alemão', 'de'], ['ja', '🇯🇵', 'Japonês', 'ja'], ['ko', '🇰🇷', 'Coreano', 'ko']];
+const trTo = () => (S.v && S.v.trTo) || 'pt';
+const noTr = () => settings.lang === trTo();   // song already in the translation language
+const trKey = (text, lang = settings.lang, to = trTo()) => (to === 'pt' ? lang : lang + '>' + to) + '|' + text;
 const trOf = (text, lang) => lib.trOverride[trKey(text, lang)] || trCache[trKey(text, lang)] || null;
 
 const STOP = new Set(('the a an and or but of to in on at for is it its i you me my we he she they them his her our your be am are was were ' +
@@ -545,6 +553,25 @@ function weekChart() {
   });
   return `<svg class="weekchart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Palavras certas por dia nos últimos 7 dias">${g}</svg>`;
 }
+/* Personal ranking: songs by best score, each with its best clef; total clefs collected. */
+function sheetRanking(by = 'score') {
+  const list = Object.values(lib.videos).filter(v => v.best > 0 || bestClef(v) > 0);
+  list.sort(by === 'clefs' ? (a, b) => medalScore(b) - medalScore(a) || wonCount(b) - wonCount(a) || bestClef(b) - bestClef(a) || (b.best || 0) - (a.best || 0)
+    : (a, b) => (b.best || 0) - (a.best || 0) || bestClef(b) - bestClef(a));
+  const pts = list.reduce((n, v) => n + (v.best || 0), 0), won = clefsWon(), gold = goldWon();
+  openSheet(`<h3>Ranking</h3>
+    <div class="rankhead">${icon('clef', 'rk')}<div><b>${won} clave${won === 1 ? '' : 's'}</b><small>${gold ? `${gold} de ouro · ` : ''}coletadas em ${list.length} música${list.length === 1 ? '' : 's'}</small></div><div class="rp"><b>${pts}</b><small>pontos</small></div></div>
+    <div class="seg small" style="margin:10px 0"><button data-a="byScore" class="${by === 'score' ? 'on' : ''}">Pontos</button><button data-a="byClefs" class="${by === 'clefs' ? 'on' : ''}">Claves</button></div>
+    ${list.length ? `<div class="list">${list.slice(0, 50).map((v, i) => `<div class="item rankrow" data-a="open" data-id="${v.id}"><b class="pos${i < 3 ? ' top' : ''}">${i + 1}</b><img class="thumb" loading="lazy" src="${thumb(v.id)}" alt="">
+      <div class="meta"><b>${esc(v.title || v.id)}</b><small>${[v.author, Object.keys(v.clefWon || {}).filter(k => v.clefWon[k]).map(k => `${LEVELS[k]} (${TIERS[clefTier(v.clefWon[k])]})`).join(', ')].filter(Boolean).map(esc).join(' · ')}</small></div>
+      ${clefSVG(bestClef(v), rowTier(v), 'row')}<span class="rs">${v.best || 0}</span></div>`).join('')}</div>`
+      : '<p class="muted" style="text-align:center">Jogue uma música até o fim para entrar no ranking.</p>'}
+    <button class="btn wide" data-a="ok">Fechar</button>`, {
+    byScore: () => sheetRanking('score'), byClefs: () => sheetRanking('clefs'),
+    open: (e, el) => { closeSheet(); const v = lib.videos[el.dataset.id]; openSong(v.id, v); },
+    ok: closeSheet
+  });
+}
 function sheetProgress() {
   const st = lib.stats, lv = levelOf(xpOf(st)), acc = st.words + st.misses ? Math.round(st.words / (st.words + st.misses) * 100) + '%' : '—';
   const tiles = [
@@ -553,6 +580,7 @@ function sheetProgress() {
     [dayStreak(), 'dias seguidos'], [bestStreak(), 'recorde de dias'], [lib.phrases.length, 'frases salvas']
   ];
   openSheet(`<h3>Seu progresso</h3>
+    <button class="rankbtn" data-a="rank">${icon('clef', 'rk')}<span><b>Ranking</b><small>${clefsWon()} claves coletadas · suas melhores pontuações</small></span>${icon('chev')}</button>
     <div class="lvlcard"><div class="lvlbadge">${lv.level}</div><div class="lvlinfo"><b>${lv.name}</b>
       <small>${fmtNum(lv.xp)} XP · faltam ${fmtNum(lv.to - lv.xp)} para o nível ${lv.level + 1}</small>
       <div class="bar"><div style="width:${Math.round(lv.frac * 100)}%"></div></div></div></div>
@@ -610,15 +638,15 @@ function rankByQuery(items, q) {
     let score = (hits / qt.length) * 10;
     if (qt.some(t => at.has(t))) score += 2;                       // artist named in the query
     if (!wantsVariant && VARIANT.test(x.title || '')) score -= 6;  // remixes, slowed, 8D… go down
-    if (x.src === 'song') score += 0.5;                            // album audio: timing matches the lyrics
+    if (x.src === 'song') score -= 1.5;                            // album audio ("art tracks") is usually blocked outside YouTube (error 150)
     if (x.views > 0) score += Math.log10(x.views) * 0.4;           // popular version wins ties (10k → 1.6, 100M → 3.2)
     score -= x.rank * 0.05;                                        // keep YouTube's own order as tie-break
     return { x, score };
   });
   return scored.sort((a, b) => b.score - a.score).map(s => { const { src, rank, ...rest } = s.x; return rest; });
 }
-async function ytSearch(q) {
-  const music = settings.musicOnly;
+async function ytSearch(q, { videosOnly = false } = {}) {
+  const music = settings.musicOnly && !videosOnly;
   if (settings.ytKey) {
     const p = { part: 'snippet', type: 'video', maxResults: '20', videoEmbeddable: 'true', q, key: settings.ytKey };
     if (music) p.videoCategoryId = '10';   // YouTube category "Music"
@@ -688,13 +716,33 @@ function createPlayer(id) {
         $('#sPlay').innerHTML = icon(playing ? 'pause' : 'play') + `<span>${playing ? 'Pausa' : 'Play'}</span>`;
       },
       onError: e => {
-        const msg = (e.data === 101 || e.data === 150) ? 'Este vídeo não pode ser reproduzido no app. Tente outra versão da música.' : 'Não foi possível reproduzir este vídeo agora.';
-        toast(msg);
+        // 100 = removed/private, 101/150 = the owner doesn't allow playback outside YouTube: offer other versions
+        if ([100, 101, 150].includes(e.data)) offerOtherVersions();
+        else toast('Não foi possível reproduzir este vídeo agora.');
       }
     }
   });
 }
+/* When a video can't play here, list other uploads of the same song (plain video search, which favours
+   official videos and lyric uploads). Picking one moves the lyrics over and suggests the quick sync. */
+async function offerOtherVersions() {
+  const v = S.v; if (!v) return;
+  const box = $('#altBox'); box.classList.remove('hidden');
+  box.innerHTML = `<div class="altcard"><b>Este vídeo não pode tocar no app</b><span>O dono só permite assistir no YouTube. Escolha outra versão da mesma música:</span><div class="list" id="altList"><p class="muted">Procurando versões…</p></div></div>`;
+  const { track, artist } = guessTrack(v.title, v.author);
+  let items = [];
+  try { items = (await ytSearch(`${artist} ${track}`.trim() || v.title, { videosOnly: true })).filter(x => x.id !== v.id).slice(0, 6); } catch { }
+  const list = $('#altList'); if (!list || S.v !== v) return;
+  if (!items.length) { list.innerHTML = '<p class="muted">Nenhuma outra versão encontrada agora. Tente buscar pelo nome da música.</p>'; return; }
+  list.innerHTML = '';
+  items.forEach(it => list.appendChild(videoItem(it, { onOpen: () => {
+    const nv = vid(it.id, it);
+    if (v.lrc && !nv.lrc) { nv.lrc = v.lrc; nv.offset = 0; nv.lang = v.lang; nv.syncHint = 1; saveLib(); }   // same lyrics, maybe a different intro
+    openSong(it.id, it, S.queue);
+  } })));
+}
 function openSong(id, meta, queue = null) {
+  $('#altBox').classList.add('hidden');
   S.queue = queue;
   const v = vid(id, meta);
   delete v.sample;   // an example song becomes a regular recent once opened
@@ -856,7 +904,9 @@ function renderReady() {
     $('#qsDismiss').onclick = () => { delete S.v.syncHint; saveLib(); renderReady(); };
   } else hint.innerHTML = '';
   $('#songTrBtn').innerHTML = icon('spark', 'spk') + (S.v && S.v.aiSong ? 'Ver a tradução' : 'Traduzir a música');
-  $('#songTrBtn').classList.toggle('hidden', settings.lang === 'pt');
+  $('#songTrBtn').classList.toggle('hidden', noTr());
+  // "Traduzir para": every language except the song's own
+  $('#rdTrTo').innerHTML = TR_TO.filter(x => x[0] !== settings.lang).map(([c, f, n]) => `<button class="chip${c === trTo() ? ' on' : ''}" data-to="${c}" title="${n}">${f} ${c.toUpperCase()}</button>`).join('');
   $('#readyInfo').textContent = (settings.pace === 'flow'
     ? 'A música não para: responda enquanto o verso toca. Erros só aparecem no final.'
     : 'O vídeo pausa no fim de cada frase. Acertou, continua. Errou, a frase toca de novo.')
@@ -1134,12 +1184,16 @@ async function startGame() {
   if (!playerReady) { toast('O vídeo ainda está carregando…'); return; }
   buildGame();
   Object.assign(S, { phase: 'play', cur: -1, maxCur: -1, backAt: 0, backTarget: null, hold: null, waiting: false, finished: false, score: 0, ok: 0, miss: 0, streak: 0, bestStreak: 0 });
+  S.total = S.lines.reduce((n, l) => n + l.blanks.length, 0);   // gaps in this game: the clef is full only if all are right
+  S.shownTier = null;                                               // the clef colour starts gold again
+  $('#clefTag').className = 'cleftag';
   showPane('pGame'); document.body.classList.add('playing'); closeSheet();
   applyMode();
   $('#gSpeed').innerHTML = `<b>${settings.speed}x</b><span>Velocidade</span>`;
   if (settings.translate) prefetchSongTranslations().then(() => { if (S.lines[0] && !S.lines[0].tr) translateLine(S.lines[0]); });
   setStatus('Ouça e complete', 'info');
-  player.seekTo(0, true); player.setPlaybackRate(settings.speed); player.playVideo();
+  player.seekTo(0, true); S.seekGuard = Date.now() + 4000;   // until the player is really back at 0:00, its clock still shows the old spot
+  player.setPlaybackRate(settings.speed); player.playVideo();
   renderGame();
   window.scrollTo(0, 0);
   if (settings.mode === 'type' && !isTouch) $('#answer').focus();
@@ -1156,23 +1210,29 @@ function quitGame() {
   endPlay();
   S.phase = 'ready'; showPane('pReady'); renderReady();
 }
-/* "Encerrar": pause, confirm, and show the partial result (no song bonus). */
-function confirmQuit() {
-  if (!inSession()) return;
+/* Pause menu (Sair, in the bottom controls): continue, restart, settings, or end and see the partial result (no song bonus).
+   It also opens by itself when the player leaves the app in the middle of a song. */
+function pauseMenu() {
+  if (!inSession() || !$('#sheet').classList.contains('hidden')) return;
   const wasPlaying = playerReady && player.getPlayerState() === YT.PlayerState.PLAYING;
   if (playerReady) player.pauseVideo();
   const kar = S.phase === 'karaoke';
-  openSheet(`<h3>Encerrar ${kar ? 'o karaokê' : 'a música'}?</h3>
-    ${kar ? '' : `<p class="muted" style="text-align:center;margin:0 0 6px">Até agora: <b>${S.ok}</b> certa${S.ok === 1 ? '' : 's'} · <b>${S.miss}</b> erro${S.miss === 1 ? '' : 's'}.<br>As palavras certas já contam no seu progresso. O bônus de +${SONG_BONUS} é só para quem termina a música.</p>`}
-    <div class="sheetbtns" style="flex-direction:column">
-      <button class="btn primary" data-a="end">${kar ? 'Encerrar' : 'Encerrar e ver resultado'}</button>
-      <button class="btn" data-a="cont">Continuar ${kar ? 'cantando' : 'jogando'}</button>
+  const resume = () => { if (wasPlaying && !S.waiting && inSession()) player.playVideo(); };
+  openSheet(`<h3>Pausado</h3>
+    <p class="muted" style="text-align:center;margin:-6px 0 12px">${[S.v.title, kar ? '' : `${S.ok} de ${S.total || 0} palavras`].filter(Boolean).map(esc).join(' · ')}</p>
+    <div class="group">
+      <button class="grow pcont" data-a="cont">${icon('play')}<span>Continuar</span></button>
+      <button class="grow" data-a="again">${icon('replay')}<span>Recomeçar ${kar ? 'o karaokê' : 'a música'}</span></button>
+      <button class="grow" data-a="set">${icon('gear')}<span>Configurações</span></button>
+      <button class="grow danger" data-a="end">${icon('close')}<span>${kar ? 'Encerrar o karaokê' : 'Encerrar e ver resultado'}${kar ? '' : `<small>As palavras certas já contam. O bônus de +${SONG_BONUS} é só para quem termina a música.</small>`}</span></button>
     </div>`, {
-    end: () => { closeSheet(); if (kar) quitGame(); else showResults(false); },
-    cont: () => { closeSheet(); resumeAfter(); }
-  }, () => resumeAfter());
-  function resumeAfter() { if (wasPlaying && !S.waiting) player.playVideo(); }
+    cont: () => { closeSheet(); resume(); },
+    again: () => { closeSheet(); if (kar) startKaraoke(); else startGame(); },
+    set: () => { closeSheet(); sheetSettings(); },
+    end: () => { closeSheet(); if (kar) quitGame(); else showResults(false); }
+  }, resume);
 }
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && inSession()) pauseMenu(); });
 /* Skip the clip intro / long instrumental: jump to just before the next sung line. */
 function nextLineGap(L) {
   const next = S.lines[S.cur + 1], cur = S.lines[S.cur];
@@ -1223,6 +1283,7 @@ function enterLine(idx) {
 /* individual counters: 1 point per correct word, nothing else */
 function hitBlank(b) {
   b.solved = true; S.ok++; S.score++; S.streak++; S.bestStreak = Math.max(S.bestStreak, S.streak); stat('words');
+  const hc = $('#hudClef'); if (hc) { hc.classList.remove('pop'); void hc.offsetWidth; hc.classList.add('pop'); }
 }
 function missBlank(b, soft = false) {
   if (b.solved) return;
@@ -1252,6 +1313,9 @@ let lastTick = Date.now();
 function tick() {
   const now = Date.now(), dt = now - lastTick; lastTick = now;
   if (!inSession() || !playerReady) return;
+  if (S.seekGuard) {   // just (re)started: wait for the jump back to 0:00, or the old position would skip the first verses
+    if (player.getCurrentTime() < 3 || now > S.seekGuard) S.seekGuard = 0; else return;
+  }
   if (S.adjust) return adjustTick(lyricTime());
   if (dt < 1000 && player.getPlayerState() === YT.PlayerState.PLAYING) { S.msAcc = (S.msAcc || 0) + dt; if (S.msAcc > 10000) { stat('ms', S.msAcc); S.msAcc = 0; } }
   const st = player.getPlayerState();
@@ -1422,7 +1486,7 @@ function lineHTML(line, isCur, withTr) {
   // current verse: a clock icon next to ✎ / ✨ adjusts this verse's timing (cut-off verses)
   const adj = isCur && S.phase === 'play' ? `<button class="tradj${S.waiting ? ' hot' : ''}" data-adj="${idx}" title="Ajustar o tempo deste verso" aria-label="Ajustar o tempo deste verso">${icon('sync')}</button>` : '';
   const btns = inner => inner ? `<span class="trbtns">${inner}</span>` : '';
-  if (withTr && settings.translate && settings.lang !== 'pt') {
+  if (withTr && settings.translate && !noTr()) {
     h += `<div class="tr${isCur ? ' trcur' : ''}">${line.tr
       ? esc(line.tr) + btns(trFixBtn(`data-trfix="${idx}"`) + trAiBtn(`data-trai="${idx}"`) + adj)
       : (isCur && !line.trFail ? '<span class="trwait">traduzindo…</span>' : '') + btns(adj)}</div>`;
@@ -1448,7 +1512,18 @@ function renderGame() {
     : lineHTML(L[i], true, true) + (revisit ? ' ' + bmBtn(!!findPhrase(S.videoId, L[i].text), `data-bm="${i}" style="position:static;transform:none;display:inline-grid;vertical-align:middle"`) : '');
   $('#gBack').disabled = S.cur <= 0 && S.backTarget == null;
   $('#gSkip').classList.toggle('hidden', settings.pace === 'flow');
-  $('#hudOk').textContent = S.ok; $('#hudMiss').textContent = S.miss; $('#hudStreak').textContent = S.streak;
+  $('#hudOk').textContent = S.ok; $('#hudTotal').textContent = S.total || 0; $('#hudStreak').textContent = S.streak;
+  { const c = clefCounts(), fill = $('#clefFill');
+    fill.style.transform = `translateY(${clefY(c.t ? c.f / c.t : 0)}px)`;
+    fill.setAttribute('class', 'cf t-' + c.tier);
+    if (S.shownTier && S.shownTier !== c.tier) {   // the medal dropped: a short shake and a word about it
+      const hc = $('#hudClef'); hc.classList.remove('drop'); void hc.offsetWidth; hc.classList.add('drop');
+      const tag = $('#clefTag');   // a small word beside the clef, not a pop-up
+      tag.className = 'cleftag show t-' + c.tier;
+      tag.textContent = c.tier === 'silver' ? 'prata · 1º erro' : `bronze · ${BRONZE_AT} erros`;
+      clearTimeout(S.tagTimer); S.tagTimer = setTimeout(() => tag.classList.remove('show'), 3200);
+    }
+    S.shownTier = c.tier; }
   $('#progress').style.width = (L.length ? Math.max(0, (i + 1) / L.length * 100) : 0) + '%';
   const b = activeBlank(L[i]);
   $('#gHint').disabled = $('#gSkip').disabled = !b;
@@ -1468,14 +1543,14 @@ function renderGame() {
    The quota state is remembered for a few hours so we don't hit the exhausted service for every verse. */
 let mmOffUntil = store.get('lg:mmOff', 0);
 async function fetchTr(text) {
-  if (settings.lang === 'pt') return null;
+  if (noTr()) return null;
   const key = trKey(text);
   if (lib.trOverride[key]) return lib.trOverride[key];
   if (trCache[key]) return trCache[key];
   const keep = tx => { trCache[key] = tx; store.set('lg:tr', trCache); return tx; };
   if (Date.now() > mmOffUntil) {
     try {
-      const r = await fetchT('https://api.mymemory.translated.net/get?' + new URLSearchParams({ q: text, langpair: settings.lang + '|pt-BR' }));
+      const r = await fetchT('https://api.mymemory.translated.net/get?' + new URLSearchParams({ q: text, langpair: settings.lang + '|' + TR_TO.find(x => x[0] === trTo())[3] }));
       const j = await r.json();
       const tx = j && j.responseData && j.responseData.translatedText;
       if (r.status === 429 || /MYMEMORY WARNING/i.test(tx || '')) { mmOffUntil = Date.now() + 6 * 3600e3; store.set('lg:mmOff', mmOffUntil); }
@@ -1492,14 +1567,14 @@ async function fetchTr(text) {
    in one or two requests (verses joined by line breaks, ~1500 characters each) and keep the result in the cache. */
 let gOffUntil = 0;
 async function fetchGoogleBatch(texts, lang) {
-  const r = await fetchT('https://translate.googleapis.com/translate_a/single?' + new URLSearchParams({ client: 'gtx', sl: lang, tl: 'pt', dt: 't', q: texts.join('\n') }), 10000);
+  const r = await fetchT('https://translate.googleapis.com/translate_a/single?' + new URLSearchParams({ client: 'gtx', sl: lang, tl: trTo(), dt: 't', q: texts.join('\n') }), 10000);
   if (!r.ok) throw new Error('http ' + r.status);
   const j = await r.json();
   const out = ((j && j[0]) || []).map(x => x[0]).join('').split('\n').map(s => s.trim());
   return out.length === texts.length ? out : null;   // lines didn't line up: leave them to the per-verse path
 }
 async function prefetchSongTranslations() {
-  if (settings.lang === 'pt' || !S.entries.length || Date.now() < gOffUntil) return;
+  if (noTr() || !S.entries.length || Date.now() < gOffUntil) return;
   const lang = settings.lang;
   const todo = [...new Set(S.entries.filter(e => e.text).map(e => e.text))].filter(t => !trOf(t, lang));
   const chunks = []; let cur = [], len = 0;
@@ -1540,7 +1615,7 @@ async function fetchGoogle(text, lang) {
   const k = lang + '|' + text;
   if (gCache.has(k)) return gCache.get(k);
   // the public endpoint of Google Translate's web widget: no key, answers browser requests (unofficial, may change)
-  const r = await fetchT('https://translate.googleapis.com/translate_a/single?' + new URLSearchParams({ client: 'gtx', sl: lang, tl: 'pt', dt: 't', q: text }), 8000);
+  const r = await fetchT('https://translate.googleapis.com/translate_a/single?' + new URLSearchParams({ client: 'gtx', sl: lang, tl: trTo(), dt: 't', q: text }), 8000);
   const j = await r.json();
   const tx = ((j && j[0]) || []).map(x => x[0]).join('').trim() || null;
   if (tx) gCache.set(k, tx);
@@ -1653,7 +1728,7 @@ async function aiTranslateVerse(text) {
     max_tokens: 2048,
     // medium: spotting idioms that a natural translation hides needs a moment of judgment
     output_config: { effort: 'medium', format: { type: 'json_schema', schema: AI_TR_SCHEMA } },
-    system: AI_TR_SYSTEM,
+    system: forTarget(AI_TR_SYSTEM),
     messages: [{ role: 'user', content: `${S.entries.length ? songContext() + '\n\n' : ''}Verso para traduzir:\n${text}` }]
   });
   if (msg.stop_reason === 'refusal') { const e = new Error('refusal'); e.code = 'refusal'; throw e; }
@@ -1721,6 +1796,14 @@ function sheetAiTr(text, lang, after) {
 }
 
 /* "✨ Traduzir a música toda": one request translates every distinct verse (with notes) and applies it to all lines */
+// translations go to the song's target language; the explanations (notes) stay in Brazilian Portuguese
+const forTarget = sys => {
+  const to = TR_TO.find(x => x[0] === trTo());
+  if (to[0] === 'pt') return sys;
+  const name = { en: 'inglês', es: 'espanhol', fr: 'francês', it: 'italiano', de: 'alemão', ja: 'japonês', ko: 'coreano' }[to[0]];
+  return sys.replace(/Traduza para o português do Brasil/g, 'Traduza para o ' + name) +
+    `\n\nIMPORTANTE: o campo tr (tradução) deve estar em ${name}. As explicações dos termos continuam em português do Brasil.`;
+};
 const AI_SONG_SYSTEM = `Você ajuda brasileiros a aprender idiomas com músicas. Traduza para o português do Brasil cada verso numerado da letra, de forma natural e fiel ao sentido na música (não palavra por palavra): gírias, expressões idiomáticas, duplo sentido e referências culturais devem virar o equivalente que um brasileiro entenderia. Mantenha coerência entre os versos, já que você vê a música inteira.
 Para cada verso, devolva o número (n), a tradução (tr) e os termos (terms). Traduza todos os versos, na ordem, e procure os termos em cada um deles: não economize nos versos do meio nem do fim.
 
@@ -1748,7 +1831,7 @@ async function aiTranslateSong() {
   const msg = await ai.messages.create({
     model: settings.aiModel,
     max_tokens: 16000,
-    system: AI_SONG_SYSTEM,
+    system: forTarget(AI_SONG_SYSTEM),
     output_config: { format: { type: 'json_schema', schema: AI_SONG_SCHEMA } },
     messages: [{ role: 'user', content: `Música: "${(S.v && S.v.title) || ''}"${S.v && S.v.author ? ' · ' + S.v.author : ''}\n\nVersos:\n${verses.map((v, i) => `${i + 1}. ${v}`).join('\n')}` }]
   });
@@ -1776,7 +1859,7 @@ function songTrListHTML() {
 function sheetTranslateSong(force = false) {
   const v = S.v; if (!v) return;
   if (!S.entries.length) { toast('Carregue a letra da música primeiro'); return; }
-  if (settings.lang === 'pt') { toast('A música já está em português'); return; }
+  if (noTr()) { toast('A música já está no idioma da tradução'); return; }
   const ready = !force && v.aiSong;
   if (!ready && !settings.claudeKey) return sheetNoKey(() => sheetTranslateSong(force));
   const wasPlaying = inSession() && playerReady && player.getPlayerState() === YT.PlayerState.PLAYING;
@@ -1965,6 +2048,50 @@ function sheetClip(p) {
   });
 }
 function finish() { showResults(true); }
+/* ---------- treble clef (fills with each correct word) ---------- */
+const clefY = frac => (23 - Math.max(0, Math.min(1, frac)) * 22.5).toFixed(2);   // clef spans y 1..23 in its 24-unit box
+/* The clef is a medal that can only drop: it starts gold, turns silver at the first error and bronze at the 10th.
+   The fill is the progress: every word right (or fixed in the review round) fills a piece; a missed word leaves it empty.
+   Errors = wrong answers + missed words + hints used. */
+const BRONZE_AT = 10;
+const TIERS = { gold: 'ouro', silver: 'prata', bronze: 'bronze' }, TIER_RANK = { gold: 3, silver: 2, bronze: 1 };
+const tierOf = errs => errs === 0 ? 'gold' : errs < BRONZE_AT ? 'silver' : 'bronze';
+const clefSVG = (frac, tier = 'gold', cls = '') => `<svg class="clefsvg ${cls}" viewBox="0 0 24 24"><use href="#clefPath" class="ce"/><g clip-path="url(#clefClip)"><rect class="cf t-${tier}" x="0" y="0" width="24" height="24" style="transform:translateY(${clefY(frac)}px)"/></g></svg>`;
+function clefCounts() {
+  let f = 0, e = 0;
+  S.lines.forEach(l => l.blanks.forEach(b => {
+    if (b.fixed || (b.solved && !b.missed)) f++;
+    e += (b.attempts || 0) + (b.missed && !b.attempts ? 1 : 0) + (b.hint || 0);
+  }));
+  return { f, e, t: S.total || 0, tier: tierOf(e) };
+}
+const clefTier = x => TIER_RANK[x] ? x : x ? 'silver' : null;   // older saves stored true (= complete)
+const PLURAL = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+/* saves the best fill per level and the best clef won (gold > silver > bronze); returns what this run reached */
+function recordClef(completed) {
+  const { f, e, t, tier: color } = clefCounts(), lvl = settings.difficulty, v = S.v;
+  const tier = completed && t > 0 && f === t ? color : null;
+  v.clefs = v.clefs || {};
+  if (t && f / t >= (v.clefs[lvl] || 0)) { v.clefs[lvl] = f / t; v.clefT = v.clefT || {}; v.clefT[lvl] = color; }
+  const prev = clefTier(v.clefWon && v.clefWon[lvl]);
+  const isNew = !!tier && (!prev || TIER_RANK[tier] > TIER_RANK[prev]);
+  if (isNew) { v.clefWon = v.clefWon || {}; v.clefWon[lvl] = tier; }
+  saveLib();
+  return { f, e, t, color, tier, isNew, lvl };
+}
+const tierText = (r, completed) => r.tier ? `Clave de ${TIERS[r.tier]}${r.isNew ? '! Entrou na sua coleção' : ''}` + (r.tier !== 'gold' ? '<em>Ouro: nenhum erro, sem dica</em>' : '')
+  : completed ? `Faltaram ${PLURAL(r.t - r.f, 'palavra')} para completar a clave` : 'Música encerrada antes do fim';
+const tierMeter = r => `<div class="tiermeter"><span class="${r.color === 'gold' ? 'on' : ''}"><i class="t-gold"></i>Ouro 0</span><span class="${r.color === 'silver' ? 'on' : ''}"><i class="t-silver"></i>Prata 1–${BRONZE_AT - 1}</span><span class="${r.color === 'bronze' ? 'on' : ''}"><i class="t-bronze"></i>Bronze ${BRONZE_AT}+</span></div>
+  <p class="muted tiernote">${r.e ? `${PLURAL(r.e, 'erro')} nesta música · conta resposta errada, palavra perdida e dica` : 'Nenhum erro nesta música'}</p>`;
+const collectedLine = lvl => { const n = clefsWon(), o = goldWon(); return `${icon('clef', 'ii')} ${PLURAL(n, 'clave')} coletada${n === 1 ? '' : 's'}${o ? ` · ${o} de ouro` : ''} · nível ${LEVELS[lvl]}`; };
+const LEVELS = { facil: 'Fácil', medio: 'Médio', dificil: 'Difícil' };
+const clefsWon = () => Object.values(lib.videos).reduce((n, v) => n + Object.values(v.clefWon || {}).filter(Boolean).length, 0);
+const bestClef = v => Math.max(0, ...Object.values(v.clefs || {}));
+const bestTier = v => Object.values(v.clefWon || {}).map(clefTier).filter(Boolean).sort((a, b) => TIER_RANK[b] - TIER_RANK[a])[0] || null;
+const rowTier = v => bestTier(v) || (() => { const lv = Object.keys(v.clefs || {}).sort((a, b) => v.clefs[b] - v.clefs[a])[0]; return (v.clefT && v.clefT[lv]) || 'silver'; })();
+const goldWon = () => Object.values(lib.videos).reduce((n, v) => n + Object.values(v.clefWon || {}).filter(x => x === 'gold').length, 0);
+const wonCount = v => Object.values(v.clefWon || {}).filter(Boolean).length;
+const medalScore = v => Object.values(v.clefWon || {}).reduce((n, x) => n + (TIER_RANK[clefTier(x)] || 0), 0);
 /* completed = song reached its end (+10 bonus); otherwise the player ended early with "Encerrar" */
 function showResults(completed) {
   S.finished = true;
@@ -1976,18 +2103,26 @@ function showResults(completed) {
   }
   const all = S.lines.flatMap(l => l.blanks.map(b => ({ b, l })));
   const played = all.filter(x => x.b.solved);
-  const acc = played.length ? Math.round(S.ok / played.length * 100) + '%' : '—';
+  const firstTry = played.filter(x => !x.b.missed && !x.b.attempts && !x.b.hint).length;
+  const acc = played.length ? Math.round(firstTry / played.length * 100) + '%' : '—';
   const newBest = completed && S.score > (S.v.best || 0);
   if (completed) S.v.best = Math.max(S.v.best || 0, S.score);
   saveLib();
   const missed = all.filter(x => x.b.missed || x.b.attempts > 0);
   const hasNext = S.queue && S.queue.idx + 1 < S.queue.ids.length;
+  // the clef: best fill per level; a full clef (every gap right, song finished) joins the collection
+  // the clef: its colour is the medal (gold / silver / bronze by errors); a full clef joins the collection
+  S.lastCompleted = completed;
+  const r = recordClef(completed), empties = all.filter(x => x.b.missed && !x.b.fixed);
+  animClef(r.t ? r.f / r.t : 0);
   openSheet(`<h3>${completed ? 'Fim da música' : 'Música encerrada'}</h3>
+    ${resClefHTML(r, completed)}
+    ${empties.length ? `<button class="btn primary wide revbtn" data-a="review"><span>${icon('replay')} Rodada de revisão · ${PLURAL(empties.length, 'palavra')}</span><small>Acerte as que faltaram para encher a clave</small></button>` : ''}
     <div class="stats four">
       <div><b>${S.score}</b><span>pontos</span></div>
       <div><b class="okc">${S.ok}</b><span>certas</span></div>
-      <div><b class="badc">${S.miss}</b><span>erros</span></div>
-      <div><b>${acc}</b><span>precisão</span></div>
+      <div><b class="badc">${r.e}</b><span>erros</span></div>
+      <div><b>${acc}</b><span>de primeira</span></div>
     </div>
     <div class="scoreline">
       <span>${S.ok} palavra${S.ok === 1 ? '' : 's'} × 1</span>
@@ -1998,15 +2133,107 @@ function showResults(completed) {
     ${(() => { const t = todayStats(), lv = levelOf(xpOf(lib.stats)), sk = dayStreak(); return `<div class="todayline"><span>Hoje <b>${t.words}/${settings.goal}</b> palavras</span><span>🔥 <b>${sk}</b> dia${sk === 1 ? "" : "s"}</span><span>Nível <b>${lv.level}</b></span></div>`; })()}
     ${missed.length ? `<p class="muted">Palavras para revisar · toque em ${icon('bm', 'ii')} para salvar a frase</p><ul class="missed">${missed.map(x => `<li><div><b>${esc(x.b.answer)}</b> · ${esc(x.l.text)}${x.l.tr ? `<div class="tr">${esc(x.l.tr)}</div>` : ''}</div>${bmBtn(!!findPhrase(S.videoId, x.l.text), `data-a="bm" data-i="${S.lines.indexOf(x.l)}" style="position:static;transform:none"`)}</li>`).join('')}</ul>` : played.length ? '<p class="muted" style="text-align:center">Nenhum erro! 🏆</p>' : ''}
     <div class="sheetbtns" style="flex-direction:column">
-      ${hasNext ? '<button class="btn primary" data-a="next">Próxima música</button>' : ''}
-      <button class="btn ${hasNext ? '' : 'primary'}" data-a="again">Jogar de novo</button>
+      ${hasNext ? `<button class="btn ${empties.length ? '' : 'primary'}" data-a="next">Próxima música</button>` : ''}
+      <button class="btn ${hasNext || empties.length ? '' : 'primary'}" data-a="again">Jogar de novo</button>
+      <button class="btn" data-a="rank">Ver ranking</button>
       <button class="btn" data-a="close">Fechar</button>
     </div>`, {
     next: () => { const q = { ...S.queue, idx: S.queue.idx + 1 }; closeSheet(); endPlay(); openSong(q.ids[q.idx], lib.videos[q.ids[q.idx]], q); },
     again: () => { closeSheet(); startGame(); },
+    review: () => reviewRound(empties, r),
+    rank: () => { closeSheet(); quitGame(); sheetRanking(); },
     close: () => { closeSheet(); quitGame(); },
     bm: async (e, el) => { e.stopPropagation(); const on = await toggleSavePhrase(S.lines[+el.dataset.i]); el.classList.toggle('on', on); el.innerHTML = icon(on ? 'bm-f' : 'bm'); }
   }, quitGame);
+}
+
+function resClefHTML(r, completed) {
+  return `<div class="resclef ${r.color}${r.tier ? ' won' : ''}">${clefSVG(0, r.color, 'big')}<div><b>${r.f} de ${r.t}</b>
+      <span>${tierText(r, completed)}</span>
+      <small>${collectedLine(r.lvl)}</small></div></div>${r.t ? tierMeter(r) : ''}`;
+}
+function animClef(f, from = 0) {
+  setTimeout(() => {   // start from 'from' (the review starts from the previous fill), then rise
+    const o = $('#sheetContent .clefsvg.big .cf'); if (!o) return;
+    o.style.transition = 'none'; o.style.transform = `translateY(${clefY(from)}px)`;
+    void o.getBoundingClientRect(); o.style.transition = '';
+    setTimeout(() => { o.style.transform = `translateY(${clefY(f)}px)`; }, 60);
+  }, 60);
+}
+/* Review round: replay each missed word with its verse; getting it right now fills that piece of the clef
+   (the colour stays: the error was already counted).
+   Points and stats stay as they were: the review only fills the clef. */
+function reviewRound(items, before) {
+  S.phase = 'review';                      // the game loop and the pause menu leave the player alone
+  const from = before.t ? before.f / before.t : 0;
+  let i = 0, fixed = 0, stopAt = 0;
+  const stopClip = () => { clearTimeout(stopAt); if (playerReady) player.pauseVideo(); };
+  const listen = l => {
+    if (!playerReady) return;
+    stopClip(); seekLyric(l.t - 0.4); player.playVideo();
+    stopAt = setTimeout(() => player.pauseVideo(), (Math.max(1.5, l.end - l.t) + 0.9) / (settings.speed || 1) * 1000);
+  };
+  const gapLine = (l, target) => l.tokens.map((tk, k) => {
+    const b = l.blankMap[k]; if (!b) return esc(tk.raw);
+    return esc(tk.pre) + (b === target ? `<span class="gap active">${'_'.repeat(Math.max(3, b.answer.length))}</span>` : `<span class="ok">${esc(b.answer)}</span>`) + esc(tk.post);
+  }).join('');
+  const done = () => {
+    stopClip();
+    const r = recordClef(S.lastCompleted);
+    animClef(r.t ? r.f / r.t : 0, from);
+    openSheet(`<h3>Revisão concluída</h3>
+      <p class="muted" style="text-align:center;margin:-6px 0 12px">${fixed} de ${PLURAL(items.length, 'palavra')} corrigida${fixed === 1 ? '' : 's'}${fixed ? ' · a clave encheu mais' : ''}</p>
+      ${resClefHTML(r, S.lastCompleted)}
+      <div class="sheetbtns" style="flex-direction:column">
+        <button class="btn primary" data-a="again">Jogar de novo</button>
+        <button class="btn" data-a="rank">Ver ranking</button>
+        <button class="btn" data-a="close">Fechar</button>
+      </div>`, {
+      again: () => { closeSheet(); startGame(); },
+      rank: () => { closeSheet(); quitGame(); sheetRanking(); },
+      close: () => { closeSheet(); quitGame(); }
+    }, quitGame);
+  };
+  const show = () => {
+    if (i >= items.length) return done();
+    const { b, l } = items[i], choice = settings.mode === 'choice';
+    let answered = false;
+    const opts = choice ? makeOptions(b, l) : [];
+    openSheet(`<h3>Rodada de revisão</h3>
+      <p class="muted" style="text-align:center;margin:-6px 0 10px">Palavra ${i + 1} de ${items.length} · acerte para encher a clave</p>
+      <div class="revcard"><div class="revline">${gapLine(l, b)}</div>${l.tr && settings.translate && !noTr() ? `<div class="tr">${esc(l.tr)}</div>` : ''}
+        <button class="chip revlisten" data-a="listen">${icon('play')} Ouvir o trecho</button></div>
+      ${choice ? `<div class="revopts">${opts.map(o => `<button class="btn" data-a="pick" data-w="${esc(o)}">${esc(o)}</button>`).join('')}</div>`
+        : `<form class="revform" autocomplete="off"><input id="revIn" placeholder="palavra que falta" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send"><button class="btn primary" type="submit">Responder</button></form>`}
+      <div class="revfb" aria-live="polite"></div>
+      <div class="sheetbtns"><button class="btn" data-a="skip">${i + 1 < items.length ? 'Pular' : 'Terminar'}</button></div>`, {
+      listen: () => listen(l),
+      pick: (e, el) => answer(el.dataset.w, el),
+      skip: () => { if (answered) return; i++; show(); }
+    }, done);
+    const form = $('#sheetContent .revform');
+    if (form) { form.onsubmit = e => { e.preventDefault(); answer($('#revIn').value); }; setTimeout(() => { const x = $('#revIn'); if (x) x.focus(); }, 80); }
+    listen(l);
+    function answer(value, el) {
+      if (answered) return;
+      const v = judge(value, b.answer); if (v === 'empty') return;
+      answered = true;
+      const ok = v === 'exact' || v === 'close';
+      if (ok) { b.fixed = true; fixed++; }
+      $$('#sheetContent .revopts .btn').forEach(x => { x.disabled = true; if (norm(x.dataset.w) === norm(b.answer)) x.classList.add('right'); });
+      if (el && !ok) el.classList.add('wrong');
+      const gap = $('#sheetContent .revline .gap'); if (gap) { gap.className = ok ? 'ok' : 'miss'; gap.textContent = b.answer; }
+      $('#sheetContent .revfb').innerHTML = ok ? `<b class="okc">${v === 'close' ? `Quase! Era “${esc(b.answer)}”` : 'Isso!'}</b> Mais um pedaço da clave`
+        : `<b class="badc">Era “${esc(b.answer)}”</b>`;
+      const old = $('#sheetContent [data-a="skip"]'), sk = old.cloneNode(false);   // drop the "skip" listener
+      sk.textContent = i + 1 < items.length ? 'Próxima' : 'Ver a clave';
+      sk.classList.add('primary'); old.replaceWith(sk);
+      const next = () => { if (sk.isConnected) { sk.remove(); i++; show(); } };
+      sk.onclick = next;
+      if (ok) setTimeout(next, 1100);
+    }
+  };
+  show();
 }
 
 /* ================= karaoke ================= */
@@ -2020,16 +2247,16 @@ async function startKaraoke() {
   showPane('pKaraoke'); document.body.classList.add('playing'); closeSheet();
   renderKaraoke();
   $('#kSpeed').innerHTML = `<b>${settings.speed}x</b><span>Velocidade</span>`;
-  player.seekTo(0, true); player.setPlaybackRate(settings.speed); player.playVideo();
+  player.seekTo(0, true); S.seekGuard = Date.now() + 4000; player.setPlaybackRate(settings.speed); player.playVideo();
   window.scrollTo(0, 0);
   translateAllKaraoke();
   try { wakeLock = await navigator.wakeLock?.request('screen'); } catch { }
 }
 function renderKaraoke() {
-  const box = $('#kList'), mode = settings.lang === 'pt' ? 'off' : settings.karTr;
+  const box = $('#kList'), mode = noTr() ? 'off' : settings.karTr;
   box.className = 'klist ' + mode;
   $('#kTr').textContent = KAR_TR[mode];
-  $('#kTr').disabled = settings.lang === 'pt';
+  $('#kTr').disabled = noTr();
   box.innerHTML = '<div class="kpad"></div>' + S.lines.map((l, i) => `<div class="kline" data-i="${i}">
       <div class="ko">${esc(l.text)}</div><div class="kt"></div><button class="iconbtn sm kadj" data-kadj="${i}" title="Ajustar tempo do verso">${icon('sync')}</button>${bmBtn(!!findPhrase(S.videoId, l.text), `data-kbm="${i}"`)}</div>`).join('') + '<div class="kpad"></div>';
   S.lines.forEach((_, i) => paintKarLine(i));
@@ -2040,7 +2267,7 @@ function paintKarLine(i) {
   row.querySelector('.kt').innerHTML = l.tr ? esc(l.tr) + `<span class="trbtns">${trFixBtn(`data-ktr="${i}"`)}${trAiBtn(`data-kai="${i}"`)}</span>` : (l.trFail ? '' : '<span class="trwait">…</span>');
 }
 async function translateAllKaraoke() {
-  if (settings.lang === 'pt' || settings.karTr === 'off') return;
+  if (noTr() || settings.karTr === 'off') return;
   await prefetchSongTranslations();   // whole song in one or two requests
   if (S.phase !== 'karaoke') return;
   // whatever is still missing, verse by verse, nearest first (paced, so the free services don't block us)
@@ -2336,7 +2563,7 @@ $('#gPause').onclick = () => { if (S.waiting) return replayLine(); player.getPla
 function setSpeedLabels() { ['#gSpeed', '#kSpeed'].forEach(s => $(s).innerHTML = `<b>${settings.speed}x</b><span>Velocidade</span>`); }
 const cycleSpeed = () => { settings.speed = { 1: 0.75, 0.75: 0.5, 0.5: 1 }[settings.speed] || 1; saveSettings(); player.setPlaybackRate(settings.speed); setSpeedLabels(); };
 $('#gSpeed').onclick = cycleSpeed;
-$('#gQuit').onclick = confirmQuit;
+$('#gQuit').onclick = pauseMenu;
 $('#gSet').onclick = sheetSettings;
 $('#skipIntro').onclick = skipToLyrics;
 
@@ -2344,7 +2571,13 @@ $('#karBtn').onclick = startKaraoke;
 $('#explainBtn').onclick = () => sheetExplain();
 $('#songTrBtn').onclick = () => sheetTranslateSong();
 $('#kAiSong').onclick = () => sheetTranslateSong();
-$('#kQuit').onclick = confirmQuit;
+$('#kQuit').onclick = pauseMenu;
+$('#rdTrTo').addEventListener('click', e => {
+  const b = e.target.closest('[data-to]'); if (!b || !S.v) return;
+  if (b.dataset.to === 'pt') delete S.v.trTo; else S.v.trTo = b.dataset.to;
+  saveLib(); renderReady();
+  toast('Tradução desta música: ' + TR_TO.find(x => x[0] === trTo())[2]);
+});
 $('#kSet').onclick = sheetSettings;
 $('#kSpeed').onclick = cycleSpeed;
 $('#kPause').onclick = () => player.getPlayerState() === YT.PlayerState.PLAYING ? player.pauseVideo() : player.playVideo();
@@ -2378,7 +2611,7 @@ document.addEventListener('keydown', e => {
     if (e.code === 'Space') { e.preventDefault(); $('#kPause').click(); }
     else if (e.key === 'ArrowLeft') { e.preventDefault(); karaokeBack(); }
     else if (e.key === 'ArrowRight') { e.preventDefault(); karaokeSeek(S.cur + 1); }
-    else if (e.key === 'Escape') confirmQuit();
+    else if (e.key === 'Escape') pauseMenu();
   }
   if (S.phase === 'sync' && !typing) {
     if (e.code === 'Space') { e.preventDefault(); syncMark(); }
