@@ -8,6 +8,12 @@ O Versa segue o [versionamento semântico](https://semver.org/lang/pt-BR/): **MA
 
 Para publicar uma versão nova, veja [Versões e atualização](README.md#versões-e-atualização) no README.
 
+## 1.2.0 · 2026-11-28
+
+- **Sincronia rápida com 4 versos:** início, um terço, dois terços e perto do fim. Mais versos marcados, mais precisa fica a letra (inclusive com pausas no meio do clipe). Só o primeiro é obrigatório.
+- O vídeo começa 5 s antes do 1º verso (antes podia pular até 1 minuto à frente) e há um botão **Início**.
+- Ao tocar em AGORA, o botão fica verde com o tempo marcado antes de passar ao próximo verso; o verso anterior aparece para você se preparar.
+
 ## 1.1.0 · 2026-11-28
 
 - **Clave de sol que enche:** cada palavra certa enche um pouco a clave no topo do jogo; palavra perdida deixa o pedaço vazio. O total de lacunas depende do nível.

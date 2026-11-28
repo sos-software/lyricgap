@@ -487,6 +487,13 @@ body.playing #song{padding-top:var(--st)}
 .qsstep{text-align:center;font-size:12px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--a2)}
 .qsline{font-size:19px;font-weight:700;margin:10px 0}
 .qsbox{display:flex;justify-content:center;margin:8px 0 4px}
+.qsdots{display:flex;justify-content:center;gap:6px;margin-bottom:8px}
+.qsdots i{width:22px;height:4px;border-radius:2px;background:var(--line,rgba(255,255,255,.15))}
+.qsdots i.on{background:var(--acc)}
+.qsdots i.ok{background:var(--ok,#4ade80)}
+.qsprev{text-align:center;font-size:13px;opacity:.5;margin-top:8px}
+.qsclock{text-align:center;font-size:12px;opacity:.6;margin-bottom:6px;font-variant-numeric:tabular-nums}
+.markbtn.done{background:var(--ok,#4ade80);color:#0b1a10;transform:scale(.94);transition:transform .15s,background .15s}
 .airow{display:flex;gap:10px;margin-top:14px}
 .airow .btn{flex:1;padding:13px 10px;font-size:14px}
 #explainBtn{margin-top:0}

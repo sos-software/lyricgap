@@ -898,7 +898,7 @@ function renderReady() {
   mark('#rdPace', settings.pace); mark('#rdMode', settings.mode); mark('#rdDiff', settings.difficulty);
   const hint = $('#syncHint');
   if (S.v && S.v.syncHint) {
-    hint.innerHTML = `<div class="synchint"><b>A letra pode estar fora do ritmo</b><span>Ela é de uma versão um pouco diferente deste vídeo. Se o texto aparecer adiantado ou atrasado, acerte com um ou dois toques.</span>
+    hint.innerHTML = `<div class="synchint"><b>A letra pode estar fora do ritmo</b><span>Ela é de uma versão um pouco diferente deste vídeo. Se o texto aparecer adiantado ou atrasado, acerte tocando no início de alguns versos.</span>
       <div class="sheetbtns"><button class="btn primary" id="qsGo">Sincronia rápida</button><button class="btn" id="qsDismiss">Está certa</button></div></div>`;
     $('#qsGo').onclick = sheetQuickSync;
     $('#qsDismiss').onclick = () => { delete S.v.syncHint; saveLib(); renderReady(); };
@@ -912,56 +912,93 @@ function renderReady() {
     : 'O vídeo pausa no fim de cada frase. Acertou, continua. Errou, a frase toca de novo.')
     + ` Cada palavra certa vale 1 ponto e terminar a música vale +${SONG_BONUS}.`;
 }
-/* ================= quick sync (1–2 taps) ================= */
+/* ================= quick sync (up to 4 taps) ================= */
 /* The app can't hear the YouTube audio (cross-origin player) and video captions aren't reachable from the browser,
-   so fully automatic alignment isn't possible. Instead: tap once when the voice starts the 1st verse (shifts the whole
-   lyric), and optionally once more on a later verse (also corrects speed, for slowed/sped/live versions). */
+   so fully automatic alignment isn't possible. Instead the user taps when the voice starts up to 4 verses spread over
+   the song (start, 1/3, 2/3, near the end). 1 tap shifts the whole lyric; more taps map it piece by piece, which also
+   fixes speed (slowed/sped/live versions) and pauses in the middle of a music video. */
+const fmtT = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 function sheetQuickSync() {
   if (!S.entries.length || !playerReady) return;
   if (inSession()) quitGame();
   const lines = S.entries.filter(e => e.text);
   if (lines.length < 2) return;
-  const first = lines[0], later = lines[Math.max(1, Math.floor(lines.length * 0.75))];
-  const vd = player.getDuration() || 0, lrcEnd = S.entries[S.entries.length - 1].t;
-  const guess = vd > lrcEnd + 3 ? Math.min(vd - lrcEnd - 2, 60) : 0;   // longer video: probably an intro before the song
-  let step = 1, tap1 = null;
+  // up to 4 distinct verses: start, 1/3, 2/3 and ~90%
+  const marks = [...new Set([0, 1 / 3, 2 / 3, 0.9].map(f => Math.round(f * (lines.length - 1))))].map(i => lines[i]);
+  const N = marks.length, taps = [];
+  let step = 0, busy = false, clock = null;
   const cue = t => { player.seekTo(Math.max(0, t), true); player.playVideo(); };
-  const stop = () => { if (playerReady) player.pauseVideo(); };
-  const apply = (t1, t2) => {
-    let a = 1;
-    if (t2 != null) {
-      const k = (t2 - t1) / (later.t - first.t);
-      if (k > 0.8 && k < 1.25) a = k; else toast('O segundo toque ficou fora do esperado e não foi usado');
-    }
-    S.entries = S.entries.map(e => ({ ...e, t: Math.max(0, +(a * (e.t - first.t) + t1).toFixed(2)) }));
+  const stop = () => { clearInterval(clock); if (playerReady) player.pauseVideo(); };
+  // where verse i is expected to be in the video, given the taps so far
+  const predict = i => {
+    if (!taps.length) return marks[i].t;
+    const j = taps.length - 1, k = j ? (taps[j] - taps[0]) / (marks[j].t - marks[0].t) : 1;
+    return taps[j] + k * (marks[i].t - marks[j].t);
+  };
+  const apply = () => {
+    // keep only taps that move forward at a believable pace (0.5x–2x between neighbours)
+    const pts = [];
+    taps.forEach((t, i) => {
+      const p = pts[pts.length - 1];
+      if (!p) { pts.push([marks[i].t, t]); return; }
+      const k = (t - p[1]) / (marks[i].t - p[0]);
+      if (k > 0.5 && k < 2) pts.push([marks[i].t, t]);
+    });
+    if (pts.length < taps.length) toast('Um dos toques ficou fora do esperado e não foi usado');
+    const slope = pts.length > 1 ? (pts[pts.length - 1][1] - pts[0][1]) / (pts[pts.length - 1][0] - pts[0][0]) : 1;
+    const map = x => {
+      if (pts.length === 1 || x <= pts[0][0]) return pts[0][1] + slope * (x - pts[0][0]);
+      for (let i = 1; i < pts.length; i++) if (x <= pts[i][0]) {
+        const [x0, y0] = pts[i - 1], [x1, y1] = pts[i];
+        return y0 + (y1 - y0) * (x - x0) / (x1 - x0);
+      }
+      const [xl, yl] = pts[pts.length - 1];
+      return yl + slope * (x - xl);
+    };
+    S.entries = S.entries.map(e => ({ ...e, t: Math.max(0, +map(e.t).toFixed(2)) }));
     S.offset = 0; delete S.v.syncHint;
     saveSong(); closeSheet(); stop(); renderReady();
-    toast(a !== 1 ? 'Letra sincronizada e velocidade ajustada' : 'Letra sincronizada');
+    toast(Math.abs(slope - 1) > 0.02 ? 'Letra sincronizada e velocidade ajustada' : 'Letra sincronizada');
+  };
+  const goTo = n => {
+    step = n; render();
+    const at = predict(step) - 5, now = player.getCurrentTime();
+    if (step === 0 || at > now + 8 || at < now - 2) cue(at);   // close enough: just keep playing
   };
   const render = () => {
-    const ln = step === 1 ? first : later;
+    const ln = marks[step], prev = lines[lines.indexOf(ln) - 1];
     openSheet(`<h3>Sincronia rápida</h3>
-      <div class="qsstep">Passo ${step} de 2${step === 2 ? ' · opcional' : ''}</div>
-      <p class="caption center-text" style="margin-top:4px">${step === 1 ? 'Toque em <b>AGORA</b> no instante em que a voz começar este verso:' : 'Para acertar também a velocidade, toque quando a voz começar este verso:'}</p>
+      <div class="qsdots">${marks.map((_, i) => `<i class="${i < step ? 'ok' : i === step ? 'on' : ''}"></i>`).join('')}</div>
+      <div class="qsstep">Verso ${step + 1} de ${N}${step ? ' · opcional' : ''}</div>
+      <p class="caption center-text" style="margin-top:4px">Toque em <b>AGORA</b> no instante em que a voz começar o verso:</p>
+      ${prev ? `<div class="qsprev">${esc(prev.text)}</div>` : ''}
       <div class="adjline qsline">${esc(ln.text)}</div>
-      <div class="qsbox"><button class="markbtn" data-a="now"><span>AGORA</span></button></div>
-      <div class="chips center-row"><button class="chip" data-a="back">−5s</button><button class="chip" data-a="pp">Play/Pausa</button><button class="chip" data-a="fwd">+5s</button></div>
-      <div class="sheetbtns">${step === 2 ? '<button class="btn" data-a="skip">Pular e salvar</button>' : ''}<button class="btn" data-a="cancel">Cancelar</button></div>
-      <p class="caption center-text">Perdeu o momento? Volte 5s e toque de novo.</p>`, {
+      <div class="qsbox"><button class="markbtn" id="qsNow" data-a="now"><span>AGORA</span></button></div>
+      <div class="qsclock" id="qsClock"></div>
+      <div class="chips center-row">${step === 0 ? '<button class="chip" data-a="zero">Início</button>' : ''}<button class="chip" data-a="back">−5s</button><button class="chip" data-a="pp">Play/Pausa</button><button class="chip" data-a="fwd">+5s</button></div>
+      <div class="sheetbtns">${step ? '<button class="btn" data-a="save">Salvar assim</button>' : ''}<button class="btn" data-a="cancel">Cancelar</button></div>
+      <p class="caption center-text">Perdeu o momento? Volte 5s e toque de novo.${step ? ' Mais versos marcados, mais precisa fica a letra.' : ''}</p>`, {
       now: () => {
+        if (busy) return;
+        busy = true;
         const t = player.getCurrentTime() - 0.2;   // average reaction time
-        if (step === 1) { tap1 = t; step = 2; render(); cue(tap1 + (later.t - first.t) - 6); }
-        else apply(tap1, t);
+        taps[step] = t; taps.length = step + 1;
+        const btn = $('#qsNow');
+        btn.classList.add('done'); btn.innerHTML = `<span>✓ ${fmtT(Math.max(0, t))}</span>`;
+        setTimeout(() => { busy = false; step + 1 < N ? goTo(step + 1) : apply(); }, 900);
       },
+      zero: () => cue(0),
       back: () => cue(player.getCurrentTime() - 5),
       fwd: () => cue(player.getCurrentTime() + 5),
       pp: () => player.getPlayerState() === YT.PlayerState.PLAYING ? player.pauseVideo() : player.playVideo(),
-      skip: () => apply(tap1, null),
+      save: () => apply(),
       cancel: () => { closeSheet(); stop(); }
     }, stop);
+    clearInterval(clock);
+    const tickClock = () => { const el = $('#qsClock'); if (!el) return clearInterval(clock); el.textContent = 'vídeo em ' + fmtT(player.getCurrentTime() || 0); };
+    tickClock(); clock = setInterval(tickClock, 500);
   };
-  render();
-  cue(first.t + guess - 6);
+  goTo(0);
 }
 
 /* ================= sync mode ================= */
@@ -2439,7 +2476,7 @@ function sheetSongMore() {
     <div class="grouplabel">Letra</div>
     <div class="group">
       ${has ? `<button class="grow" data-a="kar">${icon('note')}<span>Modo karaokê<small>A letra rola junto com a música, com tradução</small></span></button>
-      <button class="grow" data-a="quick">${icon('sync')}<span>Sincronia rápida<small>Letra fora de tempo? Acerte com 1 ou 2 toques</small></span></button>
+      <button class="grow" data-a="quick">${icon('sync')}<span>Sincronia rápida<small>Letra fora de tempo? Toque no início de até 4 versos</small></span></button>
       <button class="grow" data-a="resync">${icon('sync')}<span>Sincronizar de novo<small>Marcar o tempo de cada frase outra vez</small></span></button>
       <button class="grow" data-a="edit">${icon('edit')}<span>Editar letra<small>Corrigir o texto ou os tempos</small></span></button>` : ''}
       <button class="grow" data-a="change">${icon('text')}<span>${has ? 'Trocar letra' : 'Buscar ou colar letra'}</span></button>

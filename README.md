@@ -201,10 +201,10 @@ Quando a letra encontrada não bate com o vídeo (clipe com introdução, versã
 - **Escolha automática da versão certa:** na lista de letras, as versões com a **mesma duração do vídeo** vêm primeiro e ganham o selo **MESMA DURAÇÃO** (mesma gravação = mesmo tempo). As outras mostram quantos segundos de diferença têm.
 - **Aviso:** se você escolher uma versão com mais de 4 s de diferença, a tela de jogar mostra *"A letra pode estar fora de tempo"*, com os botões **⚡ Sincronia rápida** e **Está certa**.
 - **⚡ Sincronia rápida** (também no menu ⋯):
-  1. o vídeo toca perto de onde o 1º verso deve começar; toque em **AGORA** quando a voz começar aquele verso, e a letra inteira é deslocada;
-  2. opcional: o app pula para um verso perto do fim e você toca de novo. Isso corrige também a **velocidade** (as frases do meio são espalhadas na proporção certa). Se o segundo toque ficar muito longe do esperado, ele é ignorado.
+  1. o vídeo toca 5 s antes de onde o 1º verso deve começar; toque em **AGORA** quando a voz começar aquele verso. O botão fica verde com o tempo marcado (✓ 0:11) antes de passar para o próximo;
+  2. depois vêm mais 3 versos, opcionais, espalhados pela música (um terço, dois terços e perto do fim). O app já toca cada um perto de onde ele deve estar. Com 1 toque a letra inteira é deslocada; com mais toques ela é ajustada trecho a trecho, o que corrige também a **velocidade** e pausas no meio do clipe. **Salvar assim** grava com os versos marcados até ali. Um toque muito fora do esperado é ignorado.
 
-  Os botões ⏪ 5s / ⏭ 5s ajudam se você perder o momento. O resultado é gravado na letra (LRC) da música.
+  Acima do verso aparece o verso anterior, para você se preparar, e embaixo do botão o tempo do vídeo. Os botões **Início**, −5s e +5s ajudam se você perder o momento. O resultado é gravado na letra (LRC) da música.
 - **Por que não é 100% automática:** o app não consegue ouvir o áudio do vídeo (o player do YouTube é de outro site, e o navegador bloqueia o acesso ao som), e as legendas automáticas do YouTube não podem ser lidas por outro site. Por isso a sincronia usa a duração do vídeo e os seus toques.
 
 ### Tradução: [MyMemory](https://mymemory.translated.net) (empresa Translated)
