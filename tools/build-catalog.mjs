@@ -23,7 +23,9 @@
      node tools/build-catalog.mjs --ai --model claude-opus-5-5       (default: claude-sonnet-5-5)
      node tools/build-catalog.mjs --ai --batch                        AI through the batch API: half the price, one round
                                                                      per step (explanation, then each chunk of verses)
-   Options: --csv <file> · --limit N · --ai · --batch · --model <id> · --effort low|medium|high · --retry (retry pending songs)
+     node tools/build-catalog.mjs --polish --batch --effort low       editing pass over the explanations already made
+                                                                     (third person, no talk about the writer itself)
+   Options: --csv <file> · --limit N · --ai · --polish · --batch · --model <id> · --effort low|medium|high · --retry (retry pending songs)
 
    AI credentials: ANTHROPIC_API_KEY in a .env file at the project root (ANTHROPIC_API_KEY=sk-ant-...), the
    ANTHROPIC_API_KEY environment variable, or `ant auth login` (Claude Console account).
@@ -42,7 +44,7 @@ const OUT = path.join(ROOT, 'catalog'), PUB = path.join(OUT, 'songs'), SONGS = p
 if (fs.existsSync(path.join(ROOT, '.env'))) process.loadEnvFile(path.join(ROOT, '.env'));
 const arg = (name, def) => { const i = process.argv.indexOf('--' + name); return i < 0 ? def : (process.argv[i + 1] && !process.argv[i + 1].startsWith('--') ? process.argv[i + 1] : true); };
 const CSV = path.resolve(ROOT, arg('csv', 'musicas_ingles_ampliada.csv'));
-const LIMIT = +arg('limit', 0) || Infinity, DO_AI = !!arg('ai', false), RETRY = !!arg('retry', false), BATCH = !!arg('batch', false);
+const LIMIT = +arg('limit', 0) || Infinity, DO_AI = !!arg('ai', false), POLISH = !!arg('polish', false), RETRY = !!arg('retry', false), BATCH = !!arg('batch', false);
 const MODEL = arg('model', 'claude-sonnet-5-5'), EFFORT = arg('effort', 'medium');
 const UA = { 'User-Agent': 'Versa catalog builder (https://github.com/sos-software/lyricgap)' };
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -193,7 +195,7 @@ function resetAI(d) { if (d.aiV !== AI_V) { delete d.explain; delete d.verses; }
 const explainReq = (s, d) => ({ system: P.AI_EXPLAIN_SYSTEM, maxTokens: 6000,
   content: `${headOf(s)}\nLetra completa (para contexto):\n${versesOf(d.lrc).join('\n')}\n\nExplique esta música.` });
 function applyExplain(d, txt) {
-  d.explain = txt; d.aiV = AI_V; d.aiModel = MODEL;
+  d.explain = txt; d.aiV = AI_V; d.aiModel = MODEL; d.explainEd = EXPLAIN_ED;
   d.verses = versesOf(d.lrc).map(o => ({ o, tr: '', terms: [] }));   // a translation made without this explanation is redone
 }
 const nextPart = d => { const todo = d.verses.map((v, i) => v.tr ? 0 : i + 1).filter(Boolean); return todo.length ? todo.slice(0, CHUNK) : null; };
@@ -258,6 +260,37 @@ async function aiBatch(songs) {
   }
   songs.filter(x => needsAI(x.d)).forEach(({ s }) => pending.set(s.id, `${s.artist} - ${s.title};IA incompleta (rode de novo)`));
 }
+/* editing pass (--polish): rewrites only the explanation, the translation stays. Bump EXPLAIN_ED to run it again. */
+const EXPLAIN_ED = 1;
+const needsPolish = d => !!d.explain && d.explainEd !== EXPLAIN_ED;
+const polishReq = d => ({ system: P.AI_EXPLAIN_POLISH_SYSTEM, maxTokens: 6000, content: d.explain });
+const shape = t => [(t.match(/^## /gm) || []).length, (t.match(/^- /gm) || []).length].join('/');
+function applyPolish(d, txt) {   // keeps the old text when the edit lost a section or a list item
+  txt = txt.replace(/^```(markdown)?\n|\n```$/g, '').trim();
+  if (!txt || shape(txt) !== shape(d.explain)) throw new Error('revisão mudou a estrutura');
+  d.explain = txt; d.explainEd = EXPLAIN_ED;
+}
+async function polishBatch(songs) {
+  const c = await ai();
+  const reqs = songs.map(({ s, d }) => ({ custom_id: s.id, params: paramsOf(polishReq(d)) }));
+  if (!reqs.length) return;
+  const b = await c.messages.batches.create({ requests: reqs });
+  console.log(`revisão: lote ${b.id} com ${reqs.length} explicações`);
+  let st;
+  do { await wait(30000); st = await c.messages.batches.retrieve(b.id); process.stdout.write(`  processando ${st.request_counts.processing}, prontos ${st.request_counts.succeeded}, erros ${st.request_counts.errored}\r`); }
+  while (st.processing_status !== 'ended');
+  console.log('');
+  const byId = new Map(songs.map(x => [x.s.id, x]));
+  let good = 0; const bad = [];
+  for await (const r of await c.messages.batches.results(b.id)) {
+    const m = byId.get(r.custom_id); if (!m) continue;
+    try {
+      if (r.result.type !== 'succeeded') throw new Error(r.result.type);
+      applyPolish(m.d, textOf(r.result.message)); save(m.s.id, m.d); good++;
+    } catch (e) { bad.push(`${m.s.artist} - ${m.s.title}: ${e.message}`); }
+  }
+  console.log(`  revisadas ${good}, sem mudança por erro ${bad.length}${bad.length ? '\n  ' + bad.join('\n  ') : ''}`);
+}
 const cost = () => { const [pi, po] = PRICE[MODEL] || [0, 0]; return (usage.in * pi + usage.out * po) / 1e6 * (BATCH ? 0.5 : 1); };
 
 /* ---------- main ---------- */
@@ -282,6 +315,9 @@ for (const s of list) {
     }
     save(s.id, d);
     if (DO_AI && !BATCH && needsAI(d)) { await aiSong(s, d); save(s.id, d); }
+    if (POLISH && !BATCH && needsPolish(d)) {   // a failed edit keeps the old text and does not make the song pending
+      try { await ai(); applyPolish(d, await ask(polishReq(d))); save(s.id, d); } catch (e) { console.log(`${tag}  revisão: ${e.message}`); }
+    }
     pending.delete(s.id); ok++;
     console.log(`${tag}  ✓ ${d.yt} (${d.ytChannel}, ${fmt(d.ytDur)})${d.verses ? ' · IA ✓' : ''}`);
   } catch (e) {
@@ -292,6 +328,8 @@ for (const s of list) {
 }
 
 if (DO_AI && BATCH) await aiBatch(list.filter(s => !pending.has(s.id)).map(s => ({ s, d: load(s.id) })).filter(x => x.d && x.d.lrc && x.d.yt && needsAI(x.d)));
+
+if (POLISH && BATCH) await polishBatch(list.filter(s => !pending.has(s.id)).map(s => ({ s, d: load(s.id) })).filter(x => x.d && needsPolish(x.d)));
 
 /* index of every ready song in the CSV order (not just this run) */
 const all = rows.filter(r => r[1] && r[3]).map(songOf);
