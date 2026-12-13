@@ -345,7 +345,9 @@ for (const x of index) {
   const d = load(x.id), vs = versesOf(d.lrc);
   const pub = { id: x.id, lrclib: d.lrclib, n: vs.length, h: hashOf(vs) };
   if (!needsAI(d)) Object.assign(pub, { explain: d.explain, verses: d.verses.map(v => ({ tr: v.tr, terms: v.terms })) });
-  fs.writeFileSync(path.join(PUB, x.id + '.json'), JSON.stringify(pub));
+  const json = JSON.stringify(pub);
+  fs.writeFileSync(path.join(PUB, x.id + '.json'), json);
+  x.v = createHash('sha1').update(json).digest('base64url').slice(0, 8);   // content stamp: the app reloads the song when it changes
 }
 fs.writeFileSync(path.join(OUT, 'index.json'), JSON.stringify({ v: 1, built: new Date().toISOString(), songs: index }));
 fs.writeFileSync(pendFile, 'id;música;motivo\n' + [...pending].map(([id, r]) => `${id};${r}`).join('\n') + '\n');

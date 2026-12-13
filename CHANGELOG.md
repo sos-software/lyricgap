@@ -8,6 +8,11 @@ O Versa segue o [versionamento semântico](https://semver.org/lang/pt-BR/): **MA
 
 Para publicar uma versão nova, veja [Versões e atualização](README.md#versões-e-atualização) no README.
 
+## 1.4.1 · 2026-12-12
+
+- **"Entender a música" revisado:** os textos das 462 músicas estão em terceira pessoa, como num encarte, sem frases como "não me lembro" ou "pelo que sei". As traduções não mudaram.
+- **Músicas já abertas se atualizam:** quando o texto de uma música muda no catálogo, o app baixa de novo ao abrir a música. Antes ficava a versão guardada no aparelho.
+
 ## 1.4.0 · 2026-12-12
 
 - **Catálogo de músicas:** 462 músicas escolhidas, cada uma com vídeo, letra sincronizada, tradução para o português feita com o contexto da música toda, explicação ("Entender a música") e os blocos da língua de cada verso (expressões, phrasal verbs, combinações comuns). Tudo pronto, sem precisar de chave. A busca procura no catálogo.

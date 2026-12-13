@@ -124,9 +124,10 @@ function vid(id, meta) {
 /* ================= catalog ================= */
 /* The songs come from catalog/ (built once by tools/build-catalog.mjs from the Spotify list): synced lyrics, a video
    with the same recording that plays in the app, and the AI translation + explanation prepared in advance.
-   Entries are keyed by YouTube video id (id), like the rest of the library; cid is the catalog file name. */
+   Entries are keyed by YouTube video id (id), like the rest of the library; cid is the catalog file name, and v a stamp
+   of the song file's content, so a song already in the library is loaded again when its file changes. */
 let CATALOG = [], CAT = new Map();
-const catalogReady = fetch('catalog/index.json?v=' + APP_VERSION).then(r => r.ok ? r.json() : {}).catch(() => ({}))
+const catalogReady = fetch('catalog/index.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : {}).catch(() => ({}))
   .then(j => {
     CATALOG = (j.songs || []).map(c => ({ ...c, id: c.yt, cid: c.id, author: c.artist }));
     CAT = new Map(CATALOG.map(c => [c.id, c]));
@@ -139,7 +140,7 @@ const catalogReady = fetch('catalog/index.json?v=' + APP_VERSION).then(r => r.ok
 const catVerses = lrc => [...new Set(lrc.split('\n').map(l => l.replace(/\[[^\]]*\]/g, '').trim()).filter(Boolean))];
 const catHash = vs => { let h = 5381; for (const ch of vs.join('\n')) h = (h * 33 + ch.codePointAt(0)) >>> 0; return h.toString(36); };
 async function loadCatalogSong(v, c) {
-  const r = await fetch(`catalog/songs/${c.cid}.json?v=${APP_VERSION}`);
+  const r = await fetch(`catalog/songs/${c.cid}.json?v=${c.v || APP_VERSION}`);
   if (!r.ok) throw new Error('catalog ' + r.status);
   const d = await r.json();
   const lr = await fetchT('https://lrclib.net/api/get/' + d.lrclib, 10000);
@@ -147,7 +148,7 @@ async function loadCatalogSong(v, c) {
   const lrc = (await lr.json()).syncedLyrics;
   if (!lrc) throw new Error('lrclib: no synced lyrics');
   const vs = catVerses(lrc), fits = vs.length === d.n && catHash(vs) === d.h;
-  Object.assign(v, { title: c.title, author: c.artist, album: c.album, year: c.year, lrc, offset: 0, lang: 'en', cat: c.cid, catAi: !!d.verses });
+  Object.assign(v, { title: c.title, author: c.artist, album: c.album, year: c.year, lrc, offset: 0, lang: 'en', cat: c.cid, catV: c.v, catAi: !!d.verses });
   delete v.syncHint;
   if (d.explain) v.explain = d.explain;
   if (d.verses && fits) {
@@ -754,7 +755,7 @@ function openSong(id, meta, queue = null) {
   else pendingId = id;
   $('#lrcResults').innerHTML = '';
   const c = CAT.get(id);
-  if (c && (v.cat !== c.cid || v.catAi !== !!c.ai)) {
+  if (c && (v.cat !== c.cid || v.catAi !== !!c.ai || (c.v && v.catV !== c.v))) {
     S.phase = 'lyrics'; showPane('pLyrics');
     $('#lrcResults').innerHTML = '<p class="muted" style="text-align:center">Carregando a música…</p>';
     loadCatalogSong(v, c).then(() => { if (S.v === v) setEntries(parseLRC(v.lrc), false); })
