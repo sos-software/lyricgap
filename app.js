@@ -514,7 +514,7 @@ function progressCard() {
   const st = lib.stats, t = todayStats(), lv = levelOf(xpOf(st)), streak = dayStreak(), done = t.words >= settings.goal;
   const c = el('button', 'progress card', `
     <div class="prog-top">
-      <div class="ringwrap">${ringSVG(t.words / settings.goal)}<span><b>${t.words}</b><small>/${settings.goal}</small></span></div>
+      <div class="ringwrap">${ringSVG(t.words / settings.goal)}<span data-len="${Math.min(4, String(t.words).length)}"><b>${t.words > 9999 ? Math.floor(t.words / 1000) + 'k' : t.words}</b><small>/${settings.goal}</small></span></div>
       <div class="prog-info">
         <b>${done ? 'Meta de hoje batida' : 'Meta de hoje'}</b>
         <small>${done ? `${t.words} palavras certas hoje` : `Faltam ${settings.goal - t.words} palavras certas`}</small>

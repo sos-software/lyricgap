@@ -8,6 +8,10 @@ O Versa segue o [versionamento semântico](https://semver.org/lang/pt-BR/): **MA
 
 Para publicar uma versão nova, veja [Versões e atualização](README.md#versões-e-atualização) no README.
 
+## 1.4.2 · 2026-12-12
+
+- **Anel da meta:** o número de palavras do dia fica dentro do anel, com a meta embaixo, mesmo com 3 dígitos ou mais. Antes o anel cobria o número.
+
 ## 1.4.1 · 2026-12-12
 
 - **"Entender a música" revisado:** os textos das 462 músicas estão em terceira pessoa, como num encarte, sem frases como "não me lembro" ou "pelo que sei". As traduções não mudaram.

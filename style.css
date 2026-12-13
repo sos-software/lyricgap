@@ -313,9 +313,12 @@ body.playing #song{padding-top:var(--st)}
 .goalring circle{fill:none;stroke-width:6}
 .goalring .track{stroke:var(--s3)}
 .goalring .fill{stroke:var(--a1);stroke-linecap:round;transition:stroke-dashoffset .6s}
-.ringwrap span{position:absolute;inset:0;display:flex;align-items:baseline;justify-content:center;padding-top:20px}
+/* number on top, goal below, both inside the ring (inner diameter ~46px): the number shrinks as it grows */
+.ringwrap span{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
 .ringwrap b{font-size:18px;font-weight:800;font-variant-numeric:tabular-nums}
-.ringwrap small{font-size:11px;color:var(--muted)}
+.ringwrap span[data-len="3"] b{font-size:15px}
+.ringwrap span[data-len="4"] b{font-size:12px}
+.ringwrap small{font-size:10px;color:var(--muted);margin-top:1px}
 .prog-info{flex:1;min-width:0}
 .prog-info > b{display:block;font-size:16px;font-weight:700}
 .prog-info > small{display:block;font-size:13px;color:var(--muted);margin-top:2px}
