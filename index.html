@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <!-- VERSION: change ?v= on both lines below to publish a new version (MAJOR.MINOR.PATCH, see CHANGELOG.md) -->
-<link rel="stylesheet" href="style.css?v=1.3.0">
+<link rel="stylesheet" href="style.css?v=1.4.0">
 </head>
 <body data-view="home">
 
@@ -56,6 +56,7 @@
     <clipPath id="clefClip"><use href="#clefPath"/></clipPath>
     <symbol id="i-clef" viewBox="0 0 24 24"><use href="#clefPath" fill="currentColor"/></symbol>
     <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2.4 1.3-3.9 2.5-5 .2 1.6 1 2.6 2 3 0-3 .2-5.3.5-8z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></symbol>
+    <symbol id="i-pad" viewBox="0 0 24 24"><path d="M7 7h10a5 5 0 0 1 4.9 6l-.8 4a2.6 2.6 0 0 1-4.5 1.2L14.4 16H9.6l-2.2 2.2A2.6 2.6 0 0 1 2.9 17l-.8-4A5 5 0 0 1 7 7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M7 10v4M5 12h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="16" cy="10.5" r="1.1" fill="currentColor"/><circle cx="18" cy="13" r="1.1" fill="currentColor"/></symbol>
     <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM18.5 15l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z" fill="currentColor"/></symbol>
     <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
     <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M5 12v7a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-7" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
@@ -77,7 +78,7 @@
   <div id="tab-search" class="tabpanel">
     <form id="searchForm" class="searchbar" autocomplete="off">
       <svg><use href="#i-search"/></svg>
-      <input id="q" type="search" placeholder="Música, artista ou link do YouTube" enterkeyhint="search" autocapitalize="off" autocorrect="off" spellcheck="false">
+      <input id="q" type="search" placeholder="Música ou artista" enterkeyhint="search" autocapitalize="off" autocorrect="off" spellcheck="false">
     </form>
     <div id="searchList"></div>
   </div>
@@ -145,14 +146,14 @@
         <div class="line next" id="sNext"></div>
       </div>
       <div class="synccontrols">
-        <button class="ctrl" id="sUndo"><svg><use href="#i-replay"/></svg><span>Desfazer</span></button>
-        <button class="markbtn" id="sMark"><span>MARCAR</span></button>
+        <button class="ctrl" id="sUndo" data-pad="X"><svg><use href="#i-replay"/></svg><span>Desfazer</span></button>
+        <button class="markbtn" id="sMark" data-pad="A"><span>MARCAR</span></button>
         <button class="ctrl" id="sPlay"><svg><use href="#i-play"/></svg><span>Play</span></button>
       </div>
       <div class="chips center-row">
         <button class="chip" id="sGap">Marcar fim (instrumental)</button>
         <button class="chip" id="sSpeed">1x</button>
-        <button class="chip" id="sCancel">Cancelar</button>
+        <button class="chip" id="sCancel" data-pad="B">Cancelar</button>
       </div>
       <p class="caption center-text">No PC: espaço marca · Backspace desfaz</p>
     </div>
@@ -161,26 +162,17 @@
   <!-- ready -->
   <div id="pReady" class="pane">
     <div id="syncHint"></div>
-    <div class="tiles">
-      <div class="tile"><b id="rLines">0</b><span>frases</span></div>
-      <div class="tile"><b id="rBest">—</b><span>recorde</span></div>
-      <div class="tile"><b id="rLevel">Médio</b><span>nível</span></div>
+    <div class="levels" id="rdLevels" role="radiogroup" aria-label="Nível">
+      <button data-v="facil" role="radio"><b>Fácil</b><span class="clefrow"></span></button>
+      <button data-v="medio" role="radio"><b>Médio</b><span class="clefrow"></span></button>
+      <button data-v="dificil" role="radio"><b>Difícil</b><span class="clefrow"></span></button>
     </div>
-    <div class="card">
-      <div class="optrow"><span>Ritmo</span><div class="seg small" id="rdPace"><button data-v="flow">Fluxo</button><button data-v="pause">Pausa</button></div></div>
-      <div class="optrow"><span>Responder</span><div class="seg small" id="rdMode"><button data-v="choice">Escolha</button><button data-v="type">Digitando</button></div></div>
-      <div class="optrow"><span>Nível</span><div class="seg small" id="rdDiff"><button data-v="facil">Fácil</button><button data-v="medio">Médio</button><button data-v="dificil">Difícil</button></div></div>
-      <div class="optrow col" id="rdTrToRow"><span>Traduzir para</span><div class="chiprow" id="rdTrTo"></div></div>
-      <p class="caption" id="readyInfo"></p>
-    </div>
-    <div class="ctarow">
-      <button class="cta" id="playBtn"><svg><use href="#i-play"/></svg>Jogar</button>
-      <button class="cta alt" id="karBtn"><svg><use href="#i-mic"/></svg>Karaokê</button>
-    </div>
-    <p class="caption center-text">Karaokê: a letra rola junto com a música, com a tradução ao lado. Sem lacunas e sem pontos.</p>
-    <div class="airow">
-      <button class="btn tonal" id="songTrBtn"><svg class="spk"><use href="#i-spark"/></svg>Traduzir a música</button>
-      <button class="btn tonal" id="explainBtn"><svg class="spk"><use href="#i-spark"/></svg>Entender a música</button>
+    <p class="caption center-text" id="readyInfo"></p>
+    <button class="cta wide" id="playBtn" data-pad="A"><svg><use href="#i-play"/></svg>Jogar</button>
+    <div class="airow three">
+      <button class="btn tonal" id="karBtn"><svg class="spk"><use href="#i-mic"/></svg>Karaokê</button>
+      <button class="btn tonal" id="songTrBtn"><svg class="spk"><use href="#i-spark"/></svg>Tradução</button>
+      <button class="btn tonal" id="explainBtn"><svg class="spk"><use href="#i-spark"/></svg>Entender</button>
     </div>
   </div>
 
@@ -189,16 +181,16 @@
     <div class="hud">
       <span class="grow1"></span>
       <button class="chip" id="kTr">Tradução ao lado</button>
-      <button class="iconbtn sm kai" id="kAiSong" aria-label="Tradução inteligente da música" title="Tradução inteligente da música"><svg><use href="#i-spark"/></svg></button>
+      <button class="iconbtn sm kai" id="kAiSong" aria-label="Tradução da música" title="Tradução da música"><svg><use href="#i-spark"/></svg></button>
       <button class="iconbtn sm" id="kSet" aria-label="Configurações"><svg><use href="#i-gear"/></svg></button>
     </div>
     <div class="bar thin"><div id="kProgress"></div></div>
     <div id="kList" class="klist"></div>
     <div class="actions">
-      <button class="ctrl" id="kQuit" aria-label="Sair"><svg><use href="#i-close"/></svg><span>Sair</span></button>
-      <button class="ctrl" id="kBack"><svg><use href="#i-prev"/></svg><span>Voltar</span></button>
-      <button class="ctrl" id="kPause"><svg><use href="#i-pause"/></svg><span>Pausa</span></button>
-      <button class="ctrl" id="kNext"><svg><use href="#i-skip"/></svg><span>Avançar</span></button>
+      <button class="ctrl" id="kQuit" data-pad="≡" aria-label="Sair"><svg><use href="#i-close"/></svg><span>Sair</span></button>
+      <button class="ctrl" id="kBack" data-pad="LB"><svg><use href="#i-prev"/></svg><span>Voltar</span></button>
+      <button class="ctrl" id="kPause" data-pad="A"><svg><use href="#i-pause"/></svg><span>Pausa</span></button>
+      <button class="ctrl" id="kNext" data-pad="RB"><svg><use href="#i-skip"/></svg><span>Avançar</span></button>
       <button class="ctrl" id="kSpeed"><b>1x</b><span>Velocidade</span></button>
     </div>
   </div>
@@ -207,9 +199,8 @@
   <div id="pGame" class="pane">
     <div class="hud">
       <span class="grow1"></span>
-      <span class="cleftag" id="clefTag" aria-live="polite"></span>
-      <div class="hudclef" id="hudClef" title="A clave enche a cada acerto. Cor: ouro sem erros, prata a partir do 1º erro, bronze a partir do 10º">
-        <svg class="clefsvg" viewBox="0 0 24 24"><use href="#clefPath" class="ce"/><g clip-path="url(#clefClip)"><rect class="cf t-gold" id="clefFill" x="0" y="0" width="24" height="24" style="transform:translateY(23px)"/></g></svg>
+      <div class="hudclef" id="hudClef">
+        <span class="clefrow" id="hudClefs"></span>
         <b id="hudOk">0</b><small>/<span id="hudTotal">0</span></small>
       </div>
       <div class="pill" title="Acertos seguidos"><svg class="pi"><use href="#i-flame"/></svg><b id="hudStreak">0</b></div>
@@ -226,7 +217,7 @@
     <div id="pad" class="pad">
       <button class="opt up" data-k="0"></button>
       <button class="opt left" data-k="1"></button>
-      <button class="padcenter replayBtn" id="padCenter" aria-label="Ouvir de novo">
+      <button class="padcenter replayBtn" id="padCenter" data-pad="X" aria-label="Ouvir de novo">
         <svg class="ring" viewBox="0 0 80 80"><circle cx="40" cy="40" r="36"/></svg>
         <svg class="ic"><use href="#i-replay"/></svg>
       </button>
@@ -235,7 +226,7 @@
     </div>
 
     <form id="answerForm" class="typebar" autocomplete="off">
-      <button type="button" class="replayBtn mini" id="typeReplay" aria-label="Ouvir de novo">
+      <button type="button" class="replayBtn mini" id="typeReplay" data-pad="X" aria-label="Ouvir de novo">
         <svg class="ring" viewBox="0 0 80 80"><circle cx="40" cy="40" r="36"/></svg>
         <svg class="ic"><use href="#i-replay"/></svg>
       </button>
@@ -244,11 +235,11 @@
     </form>
 
     <div class="actions">
-      <button class="ctrl" id="gQuit" aria-label="Sair"><svg><use href="#i-close"/></svg><span>Sair</span></button>
-      <button class="ctrl" id="gBack"><svg><use href="#i-prev"/></svg><span>Voltar</span></button>
-      <button class="ctrl" id="gHint"><svg><use href="#i-bulb"/></svg><span>Dica</span></button>
-      <button class="ctrl" id="gPause"><svg><use href="#i-pause"/></svg><span>Pausa</span></button>
-      <button class="ctrl" id="gSkip"><svg><use href="#i-skip"/></svg><span>Pular</span></button>
+      <button class="ctrl" id="gQuit" data-pad="≡" aria-label="Sair"><svg><use href="#i-close"/></svg><span>Sair</span></button>
+      <button class="ctrl" id="gBack" data-pad="LB"><svg><use href="#i-prev"/></svg><span>Voltar</span></button>
+      <button class="ctrl" id="gHint" data-pad="Y"><svg><use href="#i-bulb"/></svg><span>Dica</span></button>
+      <button class="ctrl" id="gPause" data-pad="A"><svg><use href="#i-pause"/></svg><span>Pausa</span></button>
+      <button class="ctrl" id="gSkip" data-pad="RB"><svg><use href="#i-skip"/></svg><span>Pular</span></button>
       <button class="ctrl" id="gSpeed"><b>1x</b><span>Velocidade</span></button>
     </div>
   </div>
@@ -261,6 +252,6 @@
 <div id="toast" class="toast"></div>
 <div id="updateBar" class="updatebar hidden" role="status"><span id="updateTxt"></span><button id="updateBtn" type="button">Atualizar</button></div>
 
-<script src="app.js?v=1.3.0"></script>
+<script src="app.js?v=1.4.0"></script>
 </body>
 </html>

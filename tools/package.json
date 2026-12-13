@@ -1,0 +1,9 @@
+{
+  "name": "versa-tools",
+  "private": true,
+  "type": "module",
+  "description": "Scripts de desenvolvimento do Versa (não fazem parte do app publicado)",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.8.0"
+  }
+}

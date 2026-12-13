@@ -602,51 +602,14 @@ body.playing .updatebar,body[data-view=song] .updatebar{display:none}
 .clefsvg .ce{fill:var(--s3)}
 
 .clefsvg .cf{transition:transform .7s cubic-bezier(.3,1.4,.5,1),fill .5s}
-.clefsvg .cf.t-gold,i.t-gold{fill:var(--acc);background:var(--acc)} .clefsvg .cf.t-silver,i.t-silver{fill:var(--silver);background:var(--silver)} .clefsvg .cf.t-bronze,i.t-bronze{fill:var(--bronze);background:var(--bronze)}
-.hudclef.drop .clefsvg{animation:clefdrop .6s}
 @keyframes clefdrop{0%,100%{transform:none}20%{transform:translateX(-3px) rotate(-8deg)}40%{transform:translateX(3px) rotate(6deg)}60%{transform:translateX(-2px) rotate(-4deg)}80%{transform:translateX(1px)}}
-.resclef.silver.won{background:radial-gradient(120% 120% at 0% 50%,rgba(196,204,216,.2),transparent 70%),var(--s2)}
-.resclef.silver.won .clefsvg.big{filter:drop-shadow(0 0 10px rgba(196,204,216,.45))}
-.resclef.won.silver span{color:var(--silver)}
-.resclef.bronze.won{background:radial-gradient(120% 120% at 0% 50%,rgba(217,147,90,.2),transparent 70%),var(--s2)}
-.resclef.bronze.won .clefsvg.big{filter:drop-shadow(0 0 10px rgba(217,147,90,.45))}
-.resclef.won.bronze span{color:var(--bronze)}
-.resclef span em{display:block;font-style:normal;font-weight:500;color:var(--muted);font-size:12.5px}
-.tiermeter{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:-4px 0 4px}
-.tiermeter span{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted);padding:5px 10px;border-radius:999px;background:var(--s2);opacity:.6}
-.tiermeter span.on{opacity:1;color:var(--text);box-shadow:inset 0 0 0 1.5px var(--s3)}
-.tiermeter i{width:10px;height:10px;border-radius:3px;display:inline-block}
 .tiernote{text-align:center;font-size:12.5px;margin:4px 0 12px}
-.revbtn{display:flex;flex-direction:column;align-items:center;gap:2px;margin:0 0 12px}
-.revbtn small{font-weight:500;font-size:12px;opacity:.75}
-.revbtn>span{display:inline-flex;align-items:center;gap:6px}
-.revbtn svg{width:18px;height:18px;flex:none}
-.revcard{background:var(--s2);border-radius:18px;padding:16px;text-align:center;margin-bottom:12px}
-.revline{font:700 19px/1.45 var(--font-display)}
-.revline .gap{color:var(--acc)} .revline .ok{color:var(--text)} .revline .miss{color:#ff8a8a}
-.revcard .tr{margin-top:6px;color:var(--a2);font-size:14px}
-.revform{display:flex;gap:8px}
-.revform input{flex:1;min-width:0}
-.revfb{min-height:22px;text-align:center;margin:10px 0 2px;font-size:14px;color:var(--text2)}
 .hudclef{display:flex;align-items:center;gap:4px;background:var(--s2);border-radius:999px;padding:3px 10px 3px 5px;font-variant-numeric:tabular-nums}
 .hudclef .clefsvg{width:24px;height:24px}
-.cleftag{font-size:12px;font-weight:650;margin-right:6px;opacity:0;transform:translateX(6px);transition:opacity .35s,transform .35s;pointer-events:none;white-space:nowrap}
-.cleftag.show{opacity:1;transform:none}
-.cleftag.t-silver{color:var(--silver);background:none} .cleftag.t-bronze{color:var(--bronze);background:none}
 .hudclef b{font:800 14px var(--font-display)}
 .hudclef small{font-size:11px;color:var(--muted)}
 .hudclef.pop .clefsvg{animation:clefpop .5s}
 @keyframes clefpop{30%{transform:scale(1.35) rotate(-8deg);filter:drop-shadow(0 0 6px rgba(255,216,77,.8))}}
-.resclef{display:flex;align-items:center;gap:16px;background:var(--s2);border-radius:18px;padding:12px 16px;margin:4px 0 12px}
-.resclef .clefsvg.big{width:84px;height:84px;flex:none}
-.resclef .clefsvg.big .cf{transition-duration:1.4s}
-.resclef b{display:block;font:800 26px var(--font-display)}
-.resclef span{display:block;font-size:13.5px;color:var(--text2);line-height:1.4}
-.resclef small{display:block;font-size:12px;color:var(--muted);margin-top:4px}
-.resclef small .ii{color:var(--acc)}
-.resclef.won{background:radial-gradient(120% 120% at 0% 50%,rgba(255,216,77,.22),transparent 70%),var(--s2)}
-.resclef.won .clefsvg.big{filter:drop-shadow(0 0 10px rgba(255,216,77,.55))}
-.resclef.won span{color:var(--acc);font-weight:700}
 
 /* ================= ranking ================= */
 .rankbtn{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--s2);border-radius:16px;padding:12px 14px;margin-bottom:6px}
@@ -678,3 +641,72 @@ body.playing .updatebar,body[data-view=song] .updatebar{display:none}
 .altcard{background:rgba(255,181,71,.08);border:1px solid rgba(255,181,71,.25);border-radius:16px;padding:14px}
 .altcard > b{display:block;font-size:15px;margin-bottom:4px}
 .altcard > span{display:block;font-size:13.5px;line-height:1.5;color:var(--text2);margin-bottom:6px}
+
+/* claves (up to 3 per song and level) */
+.clefrow{display:inline-flex;gap:2px;align-items:center}
+.clef3{width:20px;height:20px;fill:var(--s3);flex:none;overflow:visible}
+.clef3.on{fill:var(--acc)}
+.clef3.lost{animation:clefdrop .6s}
+.clefrow.sm .clef3{width:16px;height:16px}
+.hudclef .clefrow{margin-right:4px}
+/* end of the song */
+.endcard{text-align:center;padding:4px 0 2px}
+.endcard h3{font:800 26px var(--font-display);margin:6px 0 4px}
+.endsong{display:block;color:var(--muted);font-size:13px}
+.endclefs{display:flex;justify-content:center;align-items:flex-end;gap:10px;margin:14px 0 4px}
+.endclefs .clef3{width:58px;height:58px}
+.endclefs .clef3:nth-child(2){width:74px;height:74px}
+.endclefs .clef3.pop{animation:clefin .5s cubic-bezier(.3,1.6,.5,1) backwards}
+.endclefs .clef3.d0{animation-delay:.45s}.endclefs .clef3.d1{animation-delay:.83s}.endclefs .clef3.d2{animation-delay:1.21s}
+.endclefs .clef3.new{filter:drop-shadow(0 0 10px rgba(255,216,77,.6))}
+@keyframes clefin{0%{fill:var(--s3);transform:scale(.6)}60%{transform:scale(1.25) rotate(-6deg)}100%{transform:none}}
+.endsub{margin:0;color:var(--text2);font-size:15px}
+.endsub b{color:var(--acc)}
+.endgoal{margin:10px auto 0;font-size:14px;color:var(--muted);max-width:30ch}
+.endnote{margin:12px 0 0;font-size:13px;color:var(--muted)}
+.endbtns{flex-direction:column;margin-top:18px}
+.phrase .miss{color:var(--acc);font-weight:700}
+@media (prefers-reduced-motion:reduce){.endclefs .clef3.pop,.clef3.lost{animation:none}}
+/* before playing: the three levels, each with the claves won */
+.levels{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:4px 0 10px}
+.levels button{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 6px 12px;border-radius:18px;background:var(--s1);border:1.5px solid var(--line);color:var(--text2);transition:transform .15s,border-color .2s,background .2s}
+.levels button b{font:800 16px var(--font-display)}
+.levels button.on{border-color:var(--acc);background:var(--s2);color:var(--text)}
+.levels button:active{transform:scale(.97)}
+.levels .clef3{width:22px;height:22px}
+.airow.three .btn{padding:12px 4px}
+/* controller: visible focus and the button letters (only while a controller is in use) */
+body.gamepad :focus{outline:3px solid var(--acc);outline-offset:3px;border-radius:14px}
+body.gamepad :focus:not(:focus-visible){outline:3px solid var(--acc)}
+[data-pad]{position:relative}
+body.gamepad [data-pad]::after{content:attr(data-pad);position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:var(--acc);color:var(--acc-ink);font:800 11px/20px var(--font-display);text-align:center;pointer-events:none;box-shadow:0 0 0 2px var(--bg)}
+body.gamepad .btn[data-pad]::after,body.gamepad .cta[data-pad]::after{top:50%;right:12px;transform:translateY(-50%);box-shadow:none}
+/* with a sheet open, messages show at the top so they don't cover its buttons */
+body:has(#sheet:not(.hidden)) .toast{bottom:auto;top:calc(env(safe-area-inset-top) + 14px)}
+.levels .clef3:not(.on),.endclefs .clef3:not(.on){fill:color-mix(in srgb,var(--s3) 70%,var(--muted))}
+
+/* controller help */
+.padpic{position:relative;display:grid;grid-template-columns:1fr auto 1fr;grid-template-rows:auto auto auto;align-items:center;gap:6px 10px;background:var(--s2);border-radius:44px 44px 64px 64px;padding:14px 22px 16px;margin:6px 0 14px}
+.pp-sh{grid-row:1;display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+.pp-sh.l{grid-column:1}.pp-sh.r{grid-column:3;justify-self:end}
+.pp-dpad,.pp-face{grid-row:2;display:grid;grid-template-columns:repeat(3,30px);grid-template-rows:repeat(3,30px);justify-self:center}
+.pp-dpad{grid-column:1}.pp-face{grid-column:3}
+.pp-dpad .u,.pp-face .u{grid-area:1/2}.pp-dpad .l,.pp-face .l{grid-area:2/1}.pp-dpad .r,.pp-face .r{grid-area:2/3}.pp-dpad .d,.pp-face .d{grid-area:3/2}
+.pp-mid{grid-row:2;grid-column:2;display:grid;grid-template-columns:auto auto;gap:4px 6px;align-items:center;font-size:11px;color:var(--muted)}
+.pp-cap{grid-row:3;font-size:12px;color:var(--muted);text-align:center}
+.pp-cap.l{grid-column:1}.pp-cap.r{grid-column:3}
+.pk{display:inline-grid;place-items:center;min-width:30px;height:30px;padding:0 6px;border-radius:9px;background:var(--s3);color:var(--text);font:800 13px var(--font-display)}
+.pp-face .pk{border-radius:50%}
+.pk.sm{min-width:24px;height:24px;font-size:11px;border-radius:7px}
+.pk.fa{background:#2f9e5b;color:#fff}.pk.fb{background:#c94a4a;color:#fff}.pk.fx{background:#3d7bd9;color:#fff}.pk.fy{background:var(--acc);color:var(--acc-ink)}
+.padtable{width:100%;border-collapse:collapse;font-size:13.5px;margin-bottom:6px}
+.padtable th{font-size:12px;color:var(--muted);font-weight:600;text-align:left;padding:4px 6px}
+.padtable td{padding:7px 6px;border-top:1px solid var(--line);vertical-align:middle;color:var(--text2)}
+.padtable td:first-child{white-space:nowrap;width:1%}
+/* with a controller: an arrow on each of the 4 words, matching the D-pad */
+body.gamepad #pad .opt::before{position:absolute;font-size:10px;opacity:.7;pointer-events:none}
+body.gamepad #pad .opt.up::before{content:'▲';top:4px;left:50%;transform:translateX(-50%)}
+body.gamepad #pad .opt.down::before{content:'▼';bottom:4px;left:50%;transform:translateX(-50%)}
+body.gamepad #pad .opt.left::before{content:'◀';left:8px;top:50%;transform:translateY(-50%)}
+body.gamepad #pad .opt.right::before{content:'▶';right:8px;top:50%;transform:translateY(-50%)}
+body.gamepad #pad .opt{position:relative}

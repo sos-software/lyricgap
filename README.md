@@ -13,6 +13,7 @@ Jogo para aprender idiomas completando a letra de músicas do YouTube. A música
 - [Como jogar](#como-jogar)
 - [Modos de jogo](#modos-de-jogo)
 - [Controles](#controles)
+- [Catálogo de músicas](#catálogo-de-músicas)
 - [Biblioteca: favoritos, playlists e frases salvas](#biblioteca-favoritos-playlists-e-frases-salvas)
 - [Progresso: contadores, meta diária e heatmap](#progresso-contadores-meta-diária-e-heatmap)
 - [De onde vêm a letra, a tradução e a busca](#de-onde-vêm-a-letra-a-tradução-e-a-busca)
@@ -49,23 +50,23 @@ Contadores simples, sem números inflados:
 
 Na tela de jogo ficam três contadores: **✓ certas**, **✗ erros** e **🔥 acertos seguidos**. O recorde de cada música é o maior total de pontos. Dica, velocidade e tempo de resposta não mudam os pontos. O XP do nível usa a mesma regra.
 
-### A clave que enche
+### As três claves
 
-No topo do jogo, uma **clave de sol** enche a cada palavra certa. O total de lacunas depende do nível (Fácil tem menos, Difícil tem mais). Palavra perdida (errou na escolha do Fluxo, pulou, ou errou 3 vezes no Pausa) deixa aquele pedaço vazio.
+Cada música vale até **3 claves** por nível, como as estrelas de um jogo:
 
-A **cor** da clave é como uma medalha que só pode cair:
+- **1ª clave:** jogar a música até o fim.
+- **2ª clave:** até o fim, com no máximo 3 erros.
+- **3ª clave:** até o fim, sem nenhum erro.
 
-- **Ouro:** nenhum erro.
-- **Prata:** a partir do 1º erro.
-- **Bronze:** a partir do 10º erro.
+Conta como erro cada resposta errada (no modo Pausa, cada tentativa errada), cada palavra perdida e cada dica usada. No topo do jogo aparecem as claves que ainda estão ao seu alcance; quando você perde uma, ela balança e se apaga.
 
-Conta como erro cada resposta errada (no modo Pausa, cada tentativa errada), cada palavra perdida e cada dica usada. Quando a cor cai, a clave balança e aparece um aviso.
+Cada nível guarda as suas claves (a mesma música no Fácil, no Médio e no Difícil vale até 9). A tela antes de jogar mostra as claves que você já tem em cada nível. Saves antigos com ouro, prata e bronze viram 3, 2 e 1 claves.
 
-No fim da música, a clave aparece grande com quanto você encheu ("34 de 40"), a cor que ela terminou e quantos erros você teve. Se você errou alguma palavra, a **Rodada de revisão** (opcional) mostra cada uma no seu verso, com a tradução e o trecho da música, usando os mesmos botões do jogo. É só treino: a clave, as medalhas, os pontos e o progresso continuam os da música. Para uma clave melhor, jogue de novo.
+**Fim da música:** uma tela só, com as claves acendendo uma a uma, uma frase ("Muito bem!"), as palavras certas e o XP, e uma linha dizendo o que falta para a próxima clave. Três botões: *Próxima música* (em playlists), *Jogar de novo* e *Sair*.
 
-Música até o fim com a clave cheia vale a **clave de ouro, prata ou bronze**, que entra na sua **coleção**, separada por nível (a mesma música no Fácil e no Difícil vale duas claves). Uma cor melhor substitui a anterior quando você consegue.
+**Versos errados vão para Frases:** cada verso com uma palavra errada ou perdida entra sozinho em Frases, com a palavra marcada e o trecho da música para ouvir e treinar. Não há mais rodada de revisão no fim.
 
-**Ranking:** em ⚙ Progresso → *Ranking*, ou em *Ver ranking* no fim da música. Mostra suas músicas pela melhor pontuação (ou pelas claves, com as de ouro primeiro, depois prata e bronze), com a clave de cada uma e o total de claves coletadas. É pessoal, fica no aparelho.
+**Ranking:** em ⚙ Progresso → *Ranking*. Mostra suas músicas pela melhor pontuação ou pelas claves, e o total de claves coletadas. É pessoal, fica no aparelho.
 
 ### Pausa e encerrar
 
@@ -73,7 +74,7 @@ O botão **Sair** (✕), na barra de baixo junto de Pausa e Pular (no jogo e no 
 
 ### Traduzir para…
 
-Na tela de jogar de cada música, **Traduzir para** escolhe o idioma da tradução: português (padrão), inglês, espanhol, francês, italiano, alemão, japonês ou coreano. A escolha fica salva na música. A tradução automática e a inteligente (IA) usam esse idioma; as explicações *Entenda* continuam em português. As traduções ficam guardadas por par de idiomas, e as que já existiam (para português) continuam valendo.
+No menu ⋯ de cada música, **Traduzir para** escolhe o idioma da tradução: português (padrão), inglês, espanhol, francês, italiano, alemão, japonês ou coreano. A escolha fica salva na música. A tradução automática usa esse idioma; as expressões do catálogo continuam em português. Fica no menu ⋯ da música. As traduções ficam guardadas por par de idiomas, e as que já existiam (para português) continuam valendo.
 
 ### Modo karaokê
 
@@ -120,7 +121,7 @@ As palavras escolhidas evitam artigos e palavras muito curtas. As opções errad
 | ⏸ **Pausa** | Pausa ou continua a música. |
 | ⏭ **Pular** | Pula a lacuna (só no modo Pausa). |
 | **Velocidade** | Alterna entre 1x, 0.75x e 0.5x. |
-| 🔖 | Salva a frase (fica no cartão da frase anterior, nos versos revisitados e na lista do fim da música). |
+| 🔖 | Salva a frase (fica no cartão da frase anterior, nos versos revisitados). Versos que você erra vão para Frases sozinhos. |
 | ✕ **Sair** | Primeiro botão da barra de baixo. Abre o menu *Pausado*: continuar, recomeçar, configurações ou encerrar e ver o resultado parcial. |
 | ⚙ | Configurações (no topo, ao lado da clave). |
 | ⏱ **Verso cortado? Ajustar tempo** | Fica embaixo do verso (e acende quando o jogo pausa para responder). Abre o ajuste do tempo **só daquele verso**: *Ouvir o verso* toca exatamente o trecho; − / + movem o início ou o fim em 0,25s; *Marcar início* / *Marcar fim* tocam o trecho e você toca de novo no instante em que a voz começa ou termina. *Salvar este verso* grava na letra da música (LRC) e o verso toca de novo já com o tempo certo. Se o fim passar do começo do próximo verso, o próximo começa mais tarde; se ficar antes, o app grava uma marca de fim. No karaokê, o mesmo ajuste fica no ícone ⏱ de cada verso. Se **a música toda** estiver adiantada ou atrasada, use a *Sincronia geral* no mesmo painel. |
@@ -128,15 +129,53 @@ As palavras escolhidas evitam artigos e palavras muito curtas. As opções errad
 
 **Tela de jogo:** a **frase atual** (com a lacuna) aparece com a **tradução logo embaixo, em letra maior**, enquanto o verso toca. Acima dela, um cartão discreto mostra a frase anterior completa, também com a tradução.
 
+### Controle (gamepad)
+
+Dá para jogar tudo com um controle (Xbox, PlayStation, Switch Pro, 8BitDo e outros com o layout padrão), no navegador, no celular com controle Bluetooth e no Windows. Com o controle em uso, os botões na tela mostram a letra do comando e cada uma das 4 palavras ganha uma setinha da direção; um toque na tela esconde as letras de novo. **Ajuda:** uma tela com o desenho do controle e todos os comandos abre sozinha na primeira vez que um controle conecta, com **Select** a qualquer momento e em ⚙ → *Controle*.
+
+| Onde | Botão | O que faz |
+|---|---|---|
+| Jogo | Direcional / analógico | Escolhe uma das 4 palavras (elas ficam em cruz). No modo digitando, troca para múltipla escolha. |
+| Jogo | X | Ouvir o verso de novo |
+| Jogo | Y | Dica |
+| Jogo | LB / RB | Verso anterior / pular a lacuna |
+| Jogo | A | Pausa ou continua |
+| Jogo | Start ou B | Menu *Pausado* |
+| Karaokê | A · ← / LB · → / RB · Start | Pausa · verso anterior · próximo verso · menu |
+| Sincronia | A · X · B | Marcar · desfazer · cancelar |
+| Menus e listas | Direcional / analógico | Move o foco entre os botões (segure para rolar) |
+| Menus e listas | A · B | Confirma · volta ou fecha o painel |
+| Qualquer tela | Select | Abre ou fecha a ajuda do controle |
+
+O controle vibra quando você erra (nos controles que vibram). O código fica na seção *game controller* do `app.js` (`padButton`, `padMove`).
+
+## Catálogo de músicas
+
+As músicas do app vêm de `musicas_ingles_ampliada.csv` (exportação do Spotify, mais linhas só com título e artista). O script `tools/build-catalog.mjs` monta o catálogo uma vez, no computador de quem desenvolve:
+
+1. **Letra:** LRCLIB, com o mesmo título, artista e duração (mesma duração = mesma gravação, então o tempo já bate).
+2. **Vídeo:** busca no YouTube (yt-dlp) por um vídeo com a mesma duração que toca fora do YouTube. Vídeos com legenda em português na imagem perdem pontos (entregariam as respostas).
+3. **IA (Claude):** a explicação da música e a tradução de cada verso com o contexto da música toda, e os blocos da língua de cada verso (abordagem lexical: expressões, phrasal verbs, combinações comuns, na forma base).
+
+Saída: `catalog/index.json` (lista), `catalog/songs/<id>.json` (tradução, blocos e explicação por número de verso, **sem o texto da letra**), `catalog/chunks.json` (blocos repetidos entre músicas, de `tools/build-chunks.mjs`) e `catalog/pendentes.csv` (músicas que ficaram de fora e por quê). A cópia de trabalho com as letras fica em `tools/cache/`, ignorada pelo git e nunca servida.
+
+No app, ao abrir uma música do catálogo, a letra vem do LRCLIB pelo número; o app confere a contagem e um código dos versos antes de usar as traduções.
+
+```
+cd tools && npm install          # uma vez
+node tools/build-catalog.mjs                 # letras e vídeos
+node tools/build-catalog.mjs --ai --batch    # IA pela API de lotes (metade do preço)
+node tools/build-chunks.mjs                  # índice de blocos
+```
+
+A chave da API vai em `.env` (`ANTHROPIC_API_KEY=...`), ignorado pelo git e nunca servido pelo `server.js`.
+
 ## Biblioteca: favoritos, playlists e frases salvas
 
 - **☆ Favoritos:** a estrela ao lado de qualquer música ou na barra da música.
 - **＋ Playlists:** adicione músicas a playlists. Uma playlist toca em sequência, e no fim de cada música aparece **"Próxima música ▶"**.
 - **Recentes:** últimas 50 músicas abertas.
-- **Músicas de exemplo:** 16 músicas para começar sem buscar: The Killers (*All These Things That I've Done*, *Read My Mind*), The Cranberries, Coldplay, The Strokes, Queen, Sia, Maroon 5, Aya Nakamura, Billie Eilish, Maná, Angels & Airwaves, Adele, Ashe, Ben E. King e Phoebe Bridgers.
-  - Na primeira abertura do app, elas aparecem em *Recentes*. Depois, ficam sempre na seção **Para começar** da tela inicial.
-  - Cada uma foi **tocada no player do app** (sem erro) e tem letra sincronizada com a mesma duração (conferido em 28/11/2026). São clipes oficiais ou outros envios que permitem tocar fora do YouTube.
-  - **Atenção:** os "áudios oficiais do álbum" do YouTube Music quase sempre são bloqueados fora do YouTube (erro 150), mesmo quando a consulta de incorporação do YouTube diz que pode. Para conferir um vídeo, teste tocando no app, não só a consulta.
+- **Catálogo:** a tela inicial e a busca mostram as músicas do catálogo (veja [Catálogo de músicas](#catálogo-de-músicas)).
 
 **Vídeo que não toca:** quando o YouTube recusa tocar um vídeo no app (removido, privado ou bloqueado pelo dono), aparece o aviso *Este vídeo não pode tocar no app* com outras versões da mesma música. Escolhendo uma, a letra vai junto e o app sugere a *Sincronia rápida*, caso a nova versão tenha introdução diferente. A busca também deixou de preferir os áudios de álbum.
   - Exemplos antigos que o usuário nunca abriu saem de *Recentes* quando a lista muda. A lista fica em `SAMPLES`, no `app.js`.
@@ -232,19 +271,16 @@ Toque na que faz mais sentido. Ela fica salva **para aquele verso** (e para toda
 - O Google é chamado pelo endereço público do widget do Google Tradutor, **sem chave**. Não é uma API oficial: funciona hoje, mas pode parar sem aviso. Nesse caso o painel mostra "não disponível agora" e as outras opções continuam funcionando.
 - **Por que não DeepL:** o DeepL bloqueia chamadas feitas direto do navegador, e o app roda no GitHub Pages, sem servidor para intermediar.
 
-### Inteligência artificial (Claude) ✨
+### Tradução, expressões e explicação (catálogo) ✨
 
-Opcional, com a **sua própria chave da API da Claude** (Anthropic). Coloque a chave em ⚙ → *Inteligência artificial (Claude)*. Se você tocar no ✨ sem chave, o app pede a chave na hora.
+O app **não usa IA nem pede chave**. As músicas do catálogo já vêm com tudo pronto, gerado uma vez com a Claude pelo script do catálogo (veja [Catálogo de músicas](#catálogo-de-músicas)):
 
-- **✨ ao lado de cada tradução** (verso atual, cartão do verso anterior, karaokê e frases salvas; também como opção dentro do painel ✎):
-  - a IA traduz **aquele verso** para um português natural, usando a **letra inteira da música como contexto** (gírias, duplo sentido, referências);
-  - ela também lista, em *Entenda*, **cada expressão** do verso que não se entende palavra por palavra: expressões idiomáticas, *phrasal verbs*, gírias e contrações (gonna, wanna) e referências. Ex.: *“put (someone) on the back burner” = deixar em segundo plano (literalmente: na boca de trás do fogão)*. A expressão aparece **mesmo quando a tradução já está natural**, porque é aí que ela passaria despercebida. Um verso pode ter várias; palavras de sentido literal ficam de fora. Traduções feitas antes desta regra continuam salvas: use *Traduzir de novo* para gerar as notas novas;
-  - a tradução fica salva para o verso como as outras (entra no backup), e o botão *Desfazer* volta para a anterior.
-- **✨ Traduzir a música** (na tela de jogar, no menu ⋯ e no ✨ do karaokê): **uma única chamada** traduz todos os versos de uma vez, com a música inteira como contexto, e lista as expressões de cada verso (mesma regra do *Entenda* acima). Versos repetidos (refrão) são traduzidos uma vez só. As traduções entram em todas as linhas do jogo e do karaokê, e a lista completa (original, tradução e *Entenda*) fica disponível em *Ver a tradução*. Depois disso, o ✨ de cada verso mostra a explicação salva sem gastar outra chamada (*Traduzir de novo* pede uma nova). A resposta vem em formato estruturado (JSON com esquema), o que evita erros de leitura.
-- **✨ Entender a música** (na tela de jogar e no menu ⋯): uma explicação completa em português, que aparece enquanto é escrita. Tem resumo, a história e o sentido, expressões e gírias com o significado, contexto (artista, época, referências) e palavras para praticar. Fica salva com a música; *Gerar de novo* pede outra.
-- **Modelo:** *Haiku 5.5* (padrão: rápido e barato) ou *Sonnet 5.5* (mais caprichado), em ⚙. Uma tradução de verso custa uma fração de centavo; uma explicação completa custa poucos centavos com o Haiku.
-- **Segurança da chave:** ela fica **só neste aparelho** (configurações do navegador), não vai para o código, para o GitHub nem para o backup da biblioteca. As chamadas saem do seu navegador direto para a Anthropic, pelo SDK oficial (`@anthropic-ai/sdk`, versão fixada, carregado do jsDelivr). Como qualquer chave guardada no navegador, quem tiver acesso ao aparelho pode encontrá-la, então defina um **limite de gastos** para ela no console da Anthropic.
-- Erros aparecem em português: chave inválida, sem permissão para o modelo, limite de uso atingido ou sem conexão.
+- **Tradução de cada verso**, feita com o contexto da música toda. Aparece embaixo do verso no jogo e no karaokê.
+- **✨ ao lado da tradução** (só nos versos que têm): abre *Expressões do verso*, com os blocos da língua daquele verso pela abordagem lexical (expressões, phrasal verbs, combinações comuns, gírias), na forma base e com o sentido. Ex.: *“put (someone) on the back burner” = deixar em segundo plano (literalmente: na boca de trás do fogão)*.
+- **Tradução** (na tela de jogar, no menu ⋯ e no ✨ do karaokê): a lista de todos os versos, com a tradução e as expressões.
+- **Entender** (na tela de jogar e no menu ⋯): resumo, a história por trás, o sentido e os blocos mais úteis da música para aprender.
+
+Vídeos que não são do catálogo (link colado) usam só a tradução automática.
 
 ### Busca de vídeos
 
@@ -314,8 +350,6 @@ Em ⚙ → *Biblioteca*:
 | Sons de acerto/erro | Ligados |
 | Sincronia desta música (−/+) | 0.0s. Use − se a letra aparece antes da voz |
 | Chave da API do YouTube | Vazia (usa os servidores Piped) |
-| Chave da API da Claude | Vazia (o ✨ pede a chave quando for usado) |
-| Modelo da IA | Haiku 5.5 |
 
 ## Rodar localmente
 
@@ -346,7 +380,7 @@ node server.js
 **Dados no localStorage:**
 
 - `lg:lib`: músicas (letra LRC, sincronia, recorde, favorito, explicação da IA em `explain`), playlists, recentes, frases, traduções escolhidas por você (`trOverride`), notas da IA por verso (`aiNotes`) e estatísticas de progresso (`stats`: totais e atividade por dia).
-- `lg:settings`: configurações, incluindo as chaves de API (YouTube e Claude). **Não entra no backup.**
+- `lg:settings`: configurações, incluindo a chave da API do YouTube (opcional). **Não entra no backup.**
 - `lg:tr`: cache de traduções.
 
 **Como o jogo decide os tempos:** cada frase vai do seu tempo no LRC até o início da próxima (no máximo 10s). No modo Pausa, o vídeo pausa 0,15s antes do fim da frase. No Fluxo, a frase que termina sem resposta é revelada em silêncio.

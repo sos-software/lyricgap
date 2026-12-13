@@ -7,6 +7,9 @@ http.createServer((req, res) => {
   const p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
   const file = path.normalize(path.join(ROOT, p === '/' ? 'index.html' : p));
   if (!file.startsWith(ROOT)) { res.writeHead(403); return res.end(); }
+  // never serve secrets or dev-only folders (.env, .git, .claude, tools/) to other devices on the Wi-Fi
+  const rel = path.relative(ROOT, file).split(path.sep);
+  if (rel.some(part => part.startsWith('.')) || rel[0] === 'tools' || rel.includes('node_modules')) { res.writeHead(404); return res.end('not found'); }
   fs.readFile(file, (err, data) => {
     if (err) { res.writeHead(404); return res.end('not found'); }
     res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream', 'Cache-Control': 'no-cache' });

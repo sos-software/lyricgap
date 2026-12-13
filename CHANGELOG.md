@@ -8,6 +8,17 @@ O Versa segue o [versionamento semântico](https://semver.org/lang/pt-BR/): **MA
 
 Para publicar uma versão nova, veja [Versões e atualização](README.md#versões-e-atualização) no README.
 
+## 1.4.0 · 2026-12-12
+
+- **Catálogo de músicas:** 462 músicas escolhidas, cada uma com vídeo, letra sincronizada, tradução para o português feita com o contexto da música toda, explicação ("Entender a música") e os blocos da língua de cada verso (expressões, phrasal verbs, combinações comuns). Tudo pronto, sem precisar de chave. A busca procura no catálogo.
+- **Sem IA no app e sem chave:** a tradução, as expressões (✨ ao lado da tradução) e o "Entender a música" vêm prontos do catálogo. A configuração da chave da Claude saiu, e uma chave salva por versões anteriores é apagada do aparelho. Os prompts ficam em `tools/prompts.mjs`, usados só pelo script do catálogo.
+- **Letras pelo LRCLIB:** o catálogo guarda só o número da letra; o texto vem do LRCLIB quando a música abre, e o app confere se os versos batem com a tradução.
+- **Três claves por música, como estrelas:** 1ª por terminar a música, 2ª por terminar com até 3 erros, 3ª por terminar sem erro. Cada nível tem as suas. No jogo, as claves ao alcance aparecem no topo e uma se apaga quando você a perde. Substitui ouro, prata e bronze (as medalhas antigas viram claves).
+- **Fim da música numa tela só:** as claves acendem uma a uma, uma frase diz o que falta para a próxima, e três botões: Próxima, Jogar de novo e Sair.
+- **Sem rodada de revisão:** os versos que você errou vão sozinhos para Frases, com a palavra marcada e o trecho da música para treinar.
+- **Tela antes de jogar mais simples:** os três níveis com as claves de cada um e o botão Jogar. Ritmo e forma de responder ficam nas Configurações; o idioma da tradução, no menu da música.
+- **Controle:** dá para jogar tudo com um controle (Xbox, PlayStation, Switch Pro…). No jogo, o direcional escolhe a palavra, X repete o verso, Y é a dica, LB/RB voltam ou pulam e Start pausa. Nos menus, o direcional move, A confirma e B volta. Com controle em uso, os botões mostram a letra do comando, as 4 palavras ganham uma setinha da direção, e o controle vibra no erro. Uma tela de ajuda com o desenho do controle abre sozinha na primeira conexão, com Select a qualquer momento e em Configurações → Controle.
+
 ## 1.3.0 · 2026-11-28
 
 - **Rodada de revisão é só treino:** não enche a clave nem dá medalha; isso é mérito do jogo. Agora ela traz todas as palavras que você errou, não só as perdidas.
